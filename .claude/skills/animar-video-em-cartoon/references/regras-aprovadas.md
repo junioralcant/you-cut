@@ -1,0 +1,48 @@
+# Regras aprovadas pelo usuário
+
+Vieram das correções no vídeo do pedreiro com o engenheiro (23/12/2026, versões 1 a 8). Valem para todo vídeo, salvo pedido contrário. O código pronto está em `<skill>/assets/exemplo-pedreiro/` (compila com o modelo `aberta`); copiar de lá as peças citadas, trocando os segundos.
+
+## Para todo vídeo
+
+1. **Abertura de frente.** O personagem principal começa de frente, com o rosto visível, mesmo que o ator comece de costas.
+2. **Efeitos sonoros desde a primeira versão** (ver "Efeitos sonoros").
+3. **Balão = adesivo.** Só o objeto, com contorno branco, fio escuro e balanço leve. Nada de nuvem, bolinhas ou moldura: foi recusado como "muito feio". Peças: `Balao`, `CENTRO` e o filtro `adesivo` em `Cenarios.tsx`. O arquivo de modelo `aberta` ainda traz a nuvem antiga: trocar.
+4. **Ação do ator que faz som vira ação do personagem**, no mesmo segundo: bater, jogar, derrubar, chutar, escarrar. Procurar todas antes de animar (ver "Achar as ações").
+5. **Só animar o que é claro no original.** Som duvidoso não vira gesto: perguntar o segundo ao usuário. Uma escarrada animada num ruído incerto foi recusada.
+6. **O som real manda.** Se o original já tem o barulho, não pôr efeito por cima.
+7. **Gesto ou desenho novo: mandar opções em imagem antes de animar.** Uma folha só, com 3 opções por item, rotuladas (1, 2, 3 / A, B, C), salva na Mesa e aberta. Fazer numa cópia do projeto, cada opção num quadro, sem mexer em `src`.
+8. **Objeto que sai da mão continua existindo.** Fica onde caiu, em todas as tomadas, até o personagem pegar de volta. Conferir a mão vazia (`colher: ""`) na primeira chave de cada tomada do intervalo.
+
+9. **Todo detalhe que o ator faz entra na animação** (pedido em 24/12/2026: "toda animação tem que ter esses detalhes"): bater a colher na mão (no anel), escarrar, cuspir, rir, cochichar, apontar, pegar o papel, inclinar o corpo. Escarrada e cuspida são duas ações e podem estar a segundos uma da outra: achar as duas. Antes de entregar, conferir com `comparar_lado_a_lado.sh`.
+
+## Vídeo do pedreiro
+
+O personagem está salvo: criar o projeto no formato `pedreiro` e usar as peças de `pedreiro.md` (valem mais que as de `exemplo-pedreiro`).
+
+| Ação | Como achar | Peças |
+| --- | --- | --- |
+| Bate a colher na mão (no anel) | **Todas as vezes, sem pular nenhuma**, inclusive toque duplo e batida com fala por cima. `achar_batidas.py` lista os candidatos; confirmar cada um nos quadros a 12 ou mais por segundo, e ver também os trechos em que a colher está perto da outra mão sem candidato no som | `BATIDAS` em `roteiro.ts` (um segundo por toque), `batida()` em `Filme.tsx`: traz a colher à mão, encosta no segundo exato e solta faísca. O som é o do original |
+| Escarra | ruído rouco perto de 1.000 Hz, fora de palavra | `...ronco`: cabeça para trás, boca aberta, tracinhos na garganta; desligar depois com `gogo: false` |
+| Cospe | até uns 3 s depois da escarrada, mesmo com fala no meio: estalo seco e curto (cerca de 40 ms) com o corpo inclinado; ver o cuspe caindo a 24 quadros por segundo | `...cospe` + `CUSPIDAS`: de lado, gotas e "PTU!"; o outro se inclina para trás |
+| Joga ou derruba um objeto de metal | quadros mostram a mão abrindo; no áudio, tom metálico que continua soando | `JOGADA` em `roteiro.ts`, `ColherSolta` em `Cenarios.tsx`: gira, quica em cada toque medido e fica no chão; quem está junto se assusta |
+
+- Mesmo que o ator jogue outra coisa (barra de ferro), o personagem joga a **colher**.
+- Se ele precisa da colher logo depois, levanta com o pé e pega no ar (`chute`, `pega`), num trecho sem fala.
+
+## Achar as ações
+
+1. `PY <skill>/scripts/achar_batidas.py <P>` lista toques secos de metal. "s" e "t" da fala também aparecem, e batida com fala por cima pode não ser marcada como provável.
+2. Para cada candidato e cada gesto suspeito, extrair 8 a 20 quadros por segundo de `original.mp4` e ver a mão e o objeto. Som e imagem precisam concordar.
+3. `PY <skill>/scripts/achar_ruidos.py <P>` lista os sons fora das palavras. Ver cada um nos quadros antes de descartar: um estalo que não é a colher pode ser a cuspida, e um ruído com voz é fala sem legenda.
+4. Com a primeira versão pronta, rodar `bash <skill>/scripts/comparar_lado_a_lado.sh <P> <cartoon.mp4>` e ver todas as folhas. Gesto do ator sem par no cartoon é correção antes da entrega.
+5. Não confundir: três toques agudos em sequência rápida são a colher no anel, não uma cuspida.
+
+## Efeitos sonoros
+
+1. Criar `<P>/efeitos_lista.py`, uma linha por efeito: `p("nome", segundo, som(), volume)`. Exemplo completo: `assets/exemplo-pedreiro/efeitos_lista.py`.
+2. Rodar `PY <skill>/scripts/efeitos.py <P> <base.mp4> <saida.mp4>`. A imagem é copiada; o som é refeito do original, então pode repetir sem acumular.
+3. Sons prontos: `pop`, `vup`, `baque`, `passo`, `metal`, `sino`, `mola`, `estalo`, `rangido`, `giz`, `papel`, `notas`, `fanf`, `puf`, `cai`, `grilo`, `tilim`, `corre`, `triste`, `tom`, `junta`.
+4. Volume de 0.2 a 0.6; até 1.0 só no clímax. Efeito baixa sozinho sob a fala. Linha com `cobre a fala?`: baixar ou mudar o segundo.
+5. Conferir no MP4 final: volume perto de -14 LUFS e pico abaixo de -1 dBFS (`ffmpeg -i <mp4> -vn -af ebur128=peak=true:framelog=quiet -f null -`). Pico alto: baixar `limit` no `alimiter`.
+6. Os tempos dos efeitos seguem os da animação: mudou a cena, revisar `efeitos_lista.py` no mesmo passo.
+7. Não é possível ouvir o resultado: dizer isso na entrega e pedir para o usuário conferir de ouvido os pontos novos.
