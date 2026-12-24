@@ -5,7 +5,7 @@ Aprovado em 24/12/2026. Usar em **todo** vídeo do pedreiro, sem redesenhar. O p
 ## Economia
 
 1. Não ler `Boneco.tsx`, `Bocas.tsx`, `motor.ts` nem `Filme.tsx`: já estão prontos. Ver `pedreiro-caras.jpg` e `pedreiro-gestos.jpg` (nesta pasta) e escolher pelo nome.
-2. Escrever só `roteiro.ts` (trocar o exemplo pelos segundos do vídeo novo) e, se o lugar mudar, `Cenarios.tsx`.
+2. Gerar o `roteiro.ts` com `analisar.py` e `rascunho.py` ("Caminho rápido" do `SKILL.md`) e só corrigir e, se o lugar mudar, `Cenarios.tsx`.
 3. O outro personagem (`s`) é o engenheiro novato. Para outro papel, mudar em `Boneco.tsx` só os trechos de `s`; o pedreiro (`p`) não muda.
 
 ## Aparência (não mudar)

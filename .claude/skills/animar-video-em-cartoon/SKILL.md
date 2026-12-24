@@ -15,6 +15,18 @@ Resultado: MP4 1080x1920, 30 fps, com personagens em SVG que falam em sincronia 
 
 `<skill>` = `.claude/skills/animar-video-em-cartoon`. `<P>` = `~/Documents/YouCut/output/cartoon/<tema>-<AAAA-MM-DD>` (fora do git; projetos até 24/12/2026 estão em `~/Documents/king-quest-videos/cartoon-*`). `PY` e `PYVOZ` = os Pythons impressos na Etapa 1. Os scripts terminam com `... OK` ou `ERRO`; `SUSPEITO`, `TROCADO?` e `incerto` pedem revisão.
 
+## Caminho rápido (vídeo do pedreiro)
+
+Usar este caminho no formato `pedreiro`; ele substitui as Etapas 2 e 3 e dá o ponto de partida da Etapa 4. Medido em 24/12/2026 contra os dois vídeos aprovados: quem fala certo em 112 de 114 legendas, 19 das 20 batidas achadas e a outra na lista "a conferir".
+
+1. `PY <skill>/scripts/analisar.py <P> <PYVOZ>` (cerca de 25 s por vídeo de 110 s): transcreve, separa vozes, recupera falas perdidas e acha batidas, escarrada e cuspida. Ler só o que ele imprime e a folha `analise/suspeitos.jpg`.
+2. Cuspida pode ser muda: a folha já traz os quadros depois da escarrada. Olhar as folhas `quadros_*.jpg` uma vez para achar o que não faz som: colher jogada, riso, apontar, cochichar, tomar o papel.
+3. `python3 <skill>/scripts/rascunho.py <P> cospe=14.3 joga=64.44 riso=53.1-54.1 aponta=54.1 cochicha=94.6` escreve `src/roteiro.ts` inteiro, com legendas, cortes, câmera, caras e gestos. Valor informado troca o do relatório; vazio apaga (`escarra=`). Não sobrescreve roteiro já editado.
+4. Corrigir em `src/roteiro.ts` as legendas (primeiro as `// CONFERIR`; o resto também é transcrição automática), acrescentar cenário e adesivos e trocar as caras nos momentos fortes da piada. O rascunho acerta o tempo, não o humor: as caras vêm em rodízio.
+5. `preparar_dados.py`, prévia, e seguir da Etapa 5. `comparar_lado_a_lado.sh` continua obrigatório, uma vez, no fim.
+
+Economia: não reler scripts nem o `Boneco.tsx`; uma folha de prévia por rodada, só com os segundos alterados; quadros em tamanho grande só para o que estiver em dúvida.
+
 ## Procedimento
 
 **Etapa 1: Preparar**
