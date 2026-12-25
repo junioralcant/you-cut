@@ -1,7 +1,7 @@
 // Gestos prontos do pedreiro. Cada um recebe o segundo medido no original e devolve as chaves para espalhar dentro de `p` (ou `s`).
 // Ex.: p: [{t: 0, ...em(310), ...cintL, ...colherBaixa}, ...escarra(5.13, 5.92)]
 import type {Chave} from "./motor";
-import {bravo, cam, caida, cintL, cisma, colherAlta, colherBaixa, cospe as caraCospe, deboche, dir, encara, incredulo, junta, malandro, maos, nojo, papel, pena, piscada, riso, ronco, segredo, segura, semPapel, susto, tampaBoca, tapa, vazia} from "./poses";
+import {cara, bravo, cam, caida, cintL, cisma, colherAlta, colherBaixa, cospe as caraCospe, deboche, dir, encara, incredulo, junta, malandro, maos, nojo, papel, pena, piscada, riso, ronco, segredo, segura, semPapel, susto, tampaBoca, tapa, vazia} from "./poses";
 // escarra de a até b; usar com o close perto(x + 10, 2.7)
 export const escarra = (a: number, b: number): Chave[] => { const k = (b - a) / 0.75; return [
   {t: a, d: 0.12, ...ronco, rot: -12, tronco: -4}, {t: a + 0.19 * k, d: 0.1, rot: -19, inf: 0.5, treme: 2}, {t: a + 0.33 * k, d: 0.1, rot: -11, inf: 0.2, lid: 0.66},
@@ -16,7 +16,13 @@ export const ergueColher = (t: number): Chave[] => [{t, d: 0.2, ...encara, ...co
 export const apontaColher = (t: number): Chave[] => [{t, d: 0.14, ...incredulo, ...dir, treme: 0, ...cintL, r: [285, 110], mr: "punho", ar: 82, tronco: 9, rot: 7}, {t: t + 0.4, d: 0.1, r: [262, 118], ar: 78}, {t: t + 0.56, d: 0.1, r: [292, 108], ar: 84}, {t: t + 0.9, d: 0.2, ...deboche, tronco: 4, rot: 3, ...colherBaixa}];
 // solta a colher em t; exige JOGADA = jogada(t, x) e ...vazia na primeira chave das tomadas seguintes
 export const jogaColher = (t: number): Chave[] => [{t: t - 0.2, d: 0.16, r: [255, -200], mr: "punho", ar: 10, rot: -6}, {t, d: 0.08, ...riso, ...vazia, ...cam, l: [-215, -190], r: [215, -190], ml: "aberta", mr: "aberta", al: -8, ar: 8, rot: 4}];
-export const jogada = (t: number, x = 280) => ({solta: t, crava: t + 0.48, mao: [x + 160, 620], chao: [70, 1372]});
+// toques = segundos em que ela bate no chão, medidos no som: gira, quica e fica no chão. Sem toques, crava no chão. chute = segundo em que ele a levanta com o pé (levantaColher)
+export const jogada = (t: number, x = 280, {toques = [], chute = 9999}: {toques?: number[]; chute?: number} = {}) => ({solta: t, crava: t + 0.48, mao: [x + 160, 620], chao: toques.length ? [x + 180, 1386] : [70, 1372], toques, chute, pega: chute + 0.33, volta: [x + 152, 775]});
+// levanta a colher do chão com o pé e pega no ar; exige chute: t em JOGADA; num trecho sem fala dele
+export const levantaColher = (t: number): Chave[] => [{t: t - 0.03, d: 0.12, ...deboche, pernas: "chute", r: [230, 60], mr: "aberta", ar: 15}, {t: t + 0.17, pernas: "pe", oy: 0}, {t: t + 0.33, d: 0.08, colher: "r", mr: "punho", ...malandro, ...dir, rot: -4}];
+// joinha para a câmera com piscadinha, no fecho "dá like"; dura 2,7 s. juntar_final.py lê este segundo para pôr o áudio
+export const joinha = (t: number): Chave[] => { const em = (y: number): Partial<Chave> => ({l: [-215, y]}); return [{t, d: 0.14, ...riso, ...cam, lid: 0.1, low: 0.2, ...em(20), ml: "joinha", al: -6, rot: 6, tronco: -3}, {t: t + 0.33, d: 0.12, ...em(-25), rot: 9}, {t: t + 0.53, d: 0.14, ...em(20), rot: 5}, {t: t + 1, d: 0.12, ...em(-25), rot: -6},
+  {t: t + 1.2, d: 0.14, ...em(20), dl: 0.9, rot: -9}, {t: t + 1.63, d: 0.12, ...em(-25), dl: 0, rot: 6}, {t: t + 1.83, d: 0.14, ...em(20), rot: 3}, {t: t + 2.28, d: 0.14, ...em(-10), rot: 6}, {t: t + 2.53, d: 0.16, ...em(20), rot: 3}]; };
 // prende o riso com o punho na boca de a até b
 export const seguraRiso = (a: number, b: number): Chave[] => [{t: a, ...segura, ...tampaBoca, treme: 2.5, dir: 0.2, ox: 0.3, tronco: 6}, {t: a + (b - a) * 0.4, ...riso, dir: -0.3, treme: 3, rot: 9, tronco: 10}, {t: a + (b - a) * 0.75, ...segura, treme: 1.5, ...dir, rot: 0, tronco: 3}, {t: b, ...deboche, ...cintL, treme: 0, tronco: 0}];
 export const tapaNaTesta = (t: number): Chave[] => [{t, d: 0.12, ...tapa, ...pena, lid: 0.7, rot: 7}, {t: t + 0.85, ...incredulo, l: [-200, -190], al: 10, rot: -3}];
@@ -30,3 +36,14 @@ export const recebePapel = (t: number): Chave[] => [{t, d: 0.12, ...papel}];
 export const abreBracos = (t: number): Chave[] => [{t, ...incredulo, ...maos, rot: -5}, {t: t + 0.6, ...cisma, rot: 5}];
 export const piscaOlho = (t: number): Chave[] => [{t, d: 0.12, ...piscada, ...caida, l: [-150, 60], ml: "dois", al: -10, rot: -7}];
 export const assusta = (t: number): Chave[] => [{t, d: 0.12, ...susto, dir: -0.6, ox: -0.3, tronco: 6, rot: -3}, {t: t + 0.8, tronco: 0, rot: 0}];
+// morde a mão fechada de a até b: abre a boca, crava os dentes nos nós dos dedos e sacode a cabeça
+export const mordeMao = (a: number, b: number): Chave[] => [
+  {t: a - 0.16, d: 0.1, ...pasmoMorde, l: [-190, 60], ml: "mordida", al: -10, tronco: -3, rot: -4},
+  {t: a, d: 0.09, ...raiva, boca: "morde", l: [26, -22], ml: "mordida", al: 8, tronco: 5, rot: 3, treme: 2.5}, {t: a + (b - a) * 0.4, d: 0.08, rot: -5}, {t: a + (b - a) * 0.7, d: 0.08, rot: 5}, {t: b, d: 0.08, treme: 0, boca: "cerrada"}];
+const pasmoMorde = cara({sob: [-30, -6, -30, 6], lid: 0.1, boca: "queixo", ruga: 0.7}), raiva = cara({sob: [10, 18, 10, -18], lid: 0.12, low: 0.28, inc: 12, nariz: 0.8, ruga: 0.6, pup: 0.7, boca: "morde"});
+// coça o nariz de a até b: pinça os dedos no nariz, olhos apertados; nariz e mão balançam juntos
+export const cocaNariz = (a: number, b: number): Chave[] => [
+  {t: a, d: 0.12, ...cara({sob: [16, 16, 16, -16], lid: 0.62, low: 0.36, inc: 8, nariz: 1, ruga: 0.4, boca: "beico", br: -5}), ...cam, coca: true, l: [-10, -62], ml: "pinca", al: 2, rot: -5, tronco: 2},
+  {t: a + (b - a) * 0.35, d: 0.15, rot: 6, boca: "ronco"}, {t: a + (b - a) * 0.7, d: 0.15, rot: -6}, {t: b, d: 0.12, coca: false, l: [-170, -40], ml: "pinca", al: -25, boca: "cerrada", rot: 3}];
+// sorriso amarelo de quem disfarça
+export const amarelo = cara({sob: [-34, -12, -34, 12], lid: 0.1, low: 0.22, boca: "cerrada", hum: 0.8, boch: 1, ruga: 0.8, pup: 0.8});

@@ -1,5 +1,5 @@
 import React from "react";
-export type Boca = "A" | "E" | "O" | "M" | "F" | "S" | "reta" | "triste" | "cerrada" | "sorriso" | "torta" | "pequena" | "meio" | "labio" | "lingua" | "bico" | "ronco" | "cuspe" | "queixo" | "riso" | "segura" | "beico" | "dentes";
+export type Boca = "A" | "E" | "O" | "M" | "F" | "S" | "reta" | "triste" | "morde" | "cerrada" | "sorriso" | "torta" | "pequena" | "meio" | "labio" | "lingua" | "bico" | "ronco" | "cuspe" | "queixo" | "riso" | "segura" | "beico" | "dentes";
 export const T = "#15131C";
 const L = {stroke: T, strokeWidth: 8, strokeLinejoin: "round" as const, strokeLinecap: "round" as const};
 export const BocaSvg = ({b, h = 0}: {b: Boca; h?: number}) => {
@@ -23,6 +23,7 @@ export const BocaSvg = ({b, h = 0}: {b: Boca; h?: number}) => {
     case "bico": return <g><path d="M-20 -8 Q-8 -20 0 -10 Q8 -20 20 -8 Q26 14 0 18 Q-26 14 -20 -8Z" fill={ling} {...L} strokeWidth={7} /><path d="M-13 1 Q0 7 13 1" fill="none" {...L} strokeWidth={5} /></g>;
     case "ronco": return <g><path d="M-58 -26 Q-10 -44 40 -30 Q66 -20 58 14 Q30 44 -14 38 Q-62 30 -58 -26Z" fill={esc} {...L} strokeWidth={7} /><path d="M-52 -24 Q-8 -40 40 -27 L44 -10 Q-6 -22 -50 -6Z" fill="#fff" stroke={T} strokeWidth={4} /><path d="M-30 -31 V-14 M-6 -34 V-18 M18 -32 V-17" stroke={T} strokeWidth={3} /><path d="M-40 26 Q-10 -4 34 18 Q20 40 -14 38 Q-32 36 -40 26Z" fill={ling} {...L} strokeWidth={5} /></g>;
     case "cuspe": return <g><path d="M-30 -20 Q-6 -34 20 -22 Q34 0 20 24 Q-6 36 -30 22 Q-44 0 -30 -20Z" fill="#D9707F" {...L} strokeWidth={7} /><ellipse cx={-10} cy={1} rx={13} ry={11} fill={esc} {...L} strokeWidth={6} /></g>;
+    case "morde": return <path d="M-62 -30 Q0 -46 62 -30 Q72 26 44 50 Q0 64 -44 50 Q-72 26 -62 -30Z" fill={esc} {...L} strokeWidth={7} />;
     case "queixo": return <g><path d="M-40 -26 Q0 -42 40 -26 Q52 30 34 62 Q0 82 -34 62 Q-52 30 -40 -26Z" fill={esc} {...L} strokeWidth={7} /><path d="M-32 -26 Q0 -38 32 -26 L28 -12 Q0 -20 -28 -12Z" fill="#fff" /><path d="M-28 52 Q0 22 28 52 Q0 74 -28 52Z" fill={ling} /></g>;
     case "riso": return <g><path d="M-78 -34 Q0 -14 78 -34 Q72 52 0 56 Q-72 52 -78 -34Z" fill={esc} {...L} strokeWidth={7} /><path d="M-70 -29 Q0 -10 70 -29 L62 0 Q0 16 -62 0Z" fill="#fff" stroke={T} strokeWidth={4} /><path d="M-34 -20 V7 M0 -17 V11 M34 -20 V7" stroke={T} strokeWidth={3} /><path d="M-34 44 Q0 18 34 44 Q0 60 -34 44Z" fill={ling} /></g>;
     case "segura": return <g><path d="M-34 6 Q-18 -8 0 4 Q18 -8 34 6" fill="none" {...L} strokeWidth={9} /><path d="M-46 -8 Q-54 6 -44 18 M46 -8 Q54 6 44 18" fill="none" {...L} strokeWidth={6} /></g>;

@@ -1,10 +1,10 @@
 import palavras from "./palavras.json";
 import rms from "./rms.json";
 import type {Boca} from "./Bocas";
-export type Mao = "aberta" | "punho" | "apontar" | "dois";
+export type Mao = "aberta" | "punho" | "apontar" | "dois" | "joinha" | "mordida" | "pinca";
 export type Pose = {
   x: number; y: number; s: number; rot: number; tronco: number; dir: number; ox: number; oy: number; lid: number; pup: number; sob: number[];
-  l: [number, number]; r: [number, number]; ml: Mao; mr: Mao; al: number; ar: number; boca: Boca; colher: "l" | "r" | "chao" | ""; costas: boolean; pernas: "pe" | "joelho" | "corre" | "chute" | "anda" | "agacha" | "nada" | "livre"; pj?: [number, number][]; obj: "colher" | "papel"; inc: number; ruga: number; boch: number; nariz: number; hum: number; inf: number; cap: number; gloss: number; gogo?: boolean; dl: number; low: number; br: number; bx: number; giro: number; treme: number; suor: boolean; lf: boolean; pos?: number;
+  l: [number, number]; r: [number, number]; ml: Mao; mr: Mao; al: number; ar: number; boca: Boca; colher: "l" | "r" | "chao" | ""; costas: boolean; pernas: "pe" | "joelho" | "corre" | "chute" | "anda" | "agacha" | "nada" | "livre"; pj?: [number, number][]; obj: "colher" | "papel"; inc: number; ruga: number; boch: number; nariz: number; hum: number; inf: number; cap: number; gloss: number; gogo?: boolean; coca?: boolean; dl: number; low: number; br: number; bx: number; giro: number; treme: number; suor: boolean; lf: boolean; pos?: number;
 };
 export type Chave = Partial<Pose> & {t: number; corte?: boolean; d?: number};
 export const SOB = {neutro: [0, 0, 0, 0], medo: [-22, -20, -22, 20], bravo: [12, 16, 12, -16], susto: [-40, -8, -40, 8], desconf: [10, 10, -26, -8], suplica: [-8, -26, -8, 26], deboche: [12, 9, -40, -12], encara: [-4, -13, -4, 13]};

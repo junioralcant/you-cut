@@ -14,6 +14,11 @@ Vieram das correções no vídeo do pedreiro com o engenheiro (23/12/2026, vers�
 8. **Objeto que sai da mão continua existindo.** Fica onde caiu, em todas as tomadas, até o personagem pegar de volta. Conferir a mão vazia (`colher: ""`) na primeira chave de cada tomada do intervalo.
 
 9. **Todo detalhe que o ator faz entra na animação** (pedido em 24/12/2026: "toda animação tem que ter esses detalhes"): bater a colher na mão (no anel), escarrar, cuspir, rir, cochichar, apontar, pegar o papel, inclinar o corpo. Escarrada e cuspida são duas ações e podem estar a segundos uma da outra: achar as duas. Antes de entregar, conferir com `comparar_lado_a_lado.sh`.
+10. **Toda voz tem boca.** Som curto ("é!", "hum", "né?") também: foi corrigido em 24/12/2026. `conferir_encaixe.py` lista o que falta. Ao mudar o tempo de uma palavra, conferir se o lugar antigo não ficou com voz e sem boca.
+11. **Tag de título** igual à do original, no começo, até o segundo em que ela some lá: `TITULO = {ate, texto}`. Fica em y 276.
+12. **Área segura:** texto e arroba entre y 270 (14%) e y 1540 (80%) em 1080x1920. O resto pode ficar atrás dos botões do Instagram, TikTok e Shorts. Se um rosto ou adesivo encostar no título, descer a câmera ou o adesivo, não subir o título.
+13. **Fecho "dá like":** depois da última fala, o personagem faz joinha e pisca, sem mexer a boca, com o áudio de `assets/da-like.m4a`. O arroba sobe junto (`CONFIG.modal`). `modalCobre: true` escurece também o personagem; `false` deixa ele aceso na frente. O áudio é de terceiros: lembrar o usuário uma vez.
+14. **Pose fora do comum:** folha com 3 opções antes de animar, também quando é o usuário que pede a pose. Rosto de cabeça para baixo foi recusado como "estranho".
 
 ## Vídeo do pedreiro
 
@@ -24,7 +29,7 @@ O personagem está salvo: criar o projeto no formato `pedreiro` e usar as peças
 | Bate a colher na mão (no anel) | **Todas as vezes, sem pular nenhuma**, inclusive toque duplo e batida com fala por cima. `achar_batidas.py` lista os candidatos; confirmar cada um nos quadros a 12 ou mais por segundo, e ver também os trechos em que a colher está perto da outra mão sem candidato no som | `BATIDAS` em `roteiro.ts` (um segundo por toque), `batida()` em `Filme.tsx`: traz a colher à mão, encosta no segundo exato e solta faísca. O som é o do original |
 | Escarra | ruído rouco perto de 1.000 Hz, fora de palavra | `...ronco`: cabeça para trás, boca aberta, tracinhos na garganta; desligar depois com `gogo: false` |
 | Cospe | até uns 3 s depois da escarrada, mesmo com fala no meio: estalo seco e curto (cerca de 40 ms) com o corpo inclinado; ver o cuspe caindo a 24 quadros por segundo | `...cospe` + `CUSPIDAS`: de lado, gotas e "PTU!"; o outro se inclina para trás |
-| Joga ou derruba um objeto de metal | quadros mostram a mão abrindo; no áudio, tom metálico que continua soando | `JOGADA` em `roteiro.ts`, `ColherSolta` em `Cenarios.tsx`: gira, quica em cada toque medido e fica no chão; quem está junto se assusta |
+| Joga ou derruba um objeto de metal | quadros mostram a mão abrindo; no áudio, tom metálico que continua soando (`analisar.py` lista queda e quiques) | `jogaColher(t)` e `jogada(t, x, {toques, chute})`: ela sai da mão uns 0,4 s antes do primeiro som, bate no chão **no instante do som**, quica nos toques e fica no chão; quem está junto se assusta |
 
 - Mesmo que o ator jogue outra coisa (barra de ferro), o personagem joga a **colher**.
 - Se ele precisa da colher logo depois, levanta com o pé e pega no ar (`chute`, `pega`), num trecho sem fala.
