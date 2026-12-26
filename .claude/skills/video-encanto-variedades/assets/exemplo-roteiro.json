@@ -1,0 +1,34 @@
+{
+  "duracao": 35.5,
+  "batidas": [1.38, 5.22, 13.0, 28.28],
+  "clipes": [
+    {"arquivo": "IMG_7336.mov", "de": 0.05, "usa": 1.5, "ate": 2.6, "zoom": 1.02},
+    {"arquivo": "IMG_7336.mov", "de": 3.92, "usa": 3.35, "ate": 7.4, "zoom": 1},
+    {"arquivo": "IMG_7336.mov", "de": 1.55, "usa": 2.27, "ate": 11.45, "zoom": 1.02},
+    {"arquivo": "IMG_7336.mov", "de": 7.39, "usa": 3.65, "ate": 16.4, "zoom": 1.02},
+    {"arquivo": "IMG_7336.mov", "de": 11.15, "usa": 2.45, "ate": 19.6, "zoom": 1.02},
+    {"arquivo": "IMG_7336.mov", "de": 16.14, "usa": 1.6, "ate": 22.1, "zoom": 1.02},
+    {"arquivo": "IMG_7336.mov", "de": 0.3, "usa": 1.75, "ate": 25.0, "zoom": 1.16},
+    {"arquivo": "IMG_7336.mov", "de": 11.3, "usa": 0.95, "ate": 26.5, "zoom": 1.14},
+    {"arquivo": "IMG_7336.mov", "de": 8.6, "usa": 2.4, "ate": 30.1, "zoom": 1.1},
+    {"arquivo": "IMG_7336.mov", "de": 0.05, "usa": 3.4, "ate": 35.5, "zoom": 1.04}
+  ],
+  "cenas": [
+    {"tipo": "selo", "de": 1.38, "ate": 2.45, "texto": "VOLTA ÀS AULAS"},
+    {"tipo": "selo", "de": 3.6, "ate": 4.95, "texto": "MATRÍCULA E REMATRÍCULA", "claro": true},
+    {"tipo": "selo", "de": 5.22, "ate": 7.2, "texto": "O PAPEL ACABA PRIMEIRO!"},
+    {"tipo": "selo", "de": 9.76, "ate": 11.25, "texto": "A4 • 500 FOLHAS", "claro": true, "rot": -3},
+    {"tipo": "preco", "de": 11.6, "bate": 13.0, "ate": 16.4, "produto": "CHAMEX A4 • 500 FOLHAS", "rotulo": "POR APENAS", "reais": "24", "centavos": "00", "rodape": "Menos de R$ 0,05 por folha", "rodape_de": 14.24},
+    {"tipo": "icone", "de": 16.72, "ate": 17.42, "icone": "escola", "texto": "ESCOLA"},
+    {"tipo": "icone", "de": 17.52, "ate": 17.88, "icone": "creche", "texto": "CRECHE"},
+    {"tipo": "icone", "de": 17.98, "ate": 18.74, "icone": "escritorio", "texto": "ESCRITÓRIO"},
+    {"tipo": "icone", "de": 18.84, "ate": 19.54, "icone": "clinica", "texto": "CLÍNICA"},
+    {"tipo": "icone", "de": 19.64, "ate": 20.6, "icone": "grafica", "texto": "GRÁFICA"},
+    {"tipo": "icone", "de": 21.0, "ate": 21.95, "icone": "casa", "texto": "SUA CASA"},
+    {"tipo": "selo", "de": 22.62, "ate": 23.9, "texto": "PAPEL DE QUALIDADE", "claro": true},
+    {"tipo": "selo", "de": 24.04, "ate": 24.85, "texto": "CABE NO BOLSO!"},
+    {"tipo": "selo", "de": 25.96, "ate": 27.9, "texto": "NÃO DEIXE PRA DEPOIS", "claro": true, "rot": -2},
+    {"tipo": "selo", "de": 28.28, "ate": 29.95, "texto": "GARANTA JÁ O SEU!"}
+  ],
+  "final": {"inicio": 30.1, "produto": ["Chamex A4", "500 folhas"], "preco": "R$ 24,00", "produto_de": 30.75, "slogan_de": 31.5, "contatos_de": 32.75}
+}
