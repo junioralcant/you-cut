@@ -1,0 +1,20 @@
+import React from "react";
+import {AbsoluteFill, continueRender, delayRender, useCurrentFrame} from "remotion";
+import {Camera, T, lim, mix, vai} from "./base";
+import {Vinheta} from "./apoio";
+import {CENAS, VEM_DE} from "./Cenas";
+import {FONTES} from "./fontes";
+import {CONFIG, F} from "./roteiro";
+if (typeof document !== "undefined") { const h = delayRender("fontes", {timeoutInMilliseconds: 20000, retries: 3}); Promise.all(FONTES.map(async ([n, a]) => document.fonts.add(await new FontFace(n, `url(${a})`).load()))).then(() => continueRender(h)); }
+type W = {txt: string; a: number; b: number};
+// legendas: blocos de até 3 palavras, quebrando na pontuação; a palavra falada acende
+export const LEG: W[][] = Object.values(F).flatMap((f) => { const ps = f.texto.split(" "), out: W[][] = []; let g: W[] = [], n = 0; ps.forEach((p, i) => { const limpo = p.replace(/[.,:;]+$/, ""), w = {txt: limpo.toUpperCase(), a: f.palavras[i][1], b: f.palavras[i][2]}; if (g.length && (g.length === 3 || n + limpo.length > 17)) { out.push(g); g = []; n = 0; } g.push(w); n += limpo.length + 1; if (/[.,:;?!]$/.test(p)) { out.push(g); g = []; n = 0; } }); if (g.length) out.push(g); return out; });
+const Legenda = ({t}: {t: number}) => { const i = LEG.findIndex((g, k) => t >= g[0].a - 0.04 && t < Math.min(LEG[k + 1]?.[0].a - 0.04 || 999, g[g.length - 1].b + 0.35)); if (i < 0) return null; const g = LEG[i], u = lim((t - g[0].a + 0.04) / 0.1); const at = g.reduce((m, w, k) => (t >= w.a - 0.03 ? k : m), 0);
+  return <div style={{position: "absolute", left: 50, right: 50, top: 1425, height: 120, display: "flex", justifyContent: "center", alignItems: "center", gap: 20, transform: `scale(${0.86 + 0.14 * u})`, fontFamily: "Sora", fontWeight: 800, fontSize: 72, whiteSpace: "nowrap"}}>{g.map((w, k) => <span key={k} style={{color: k === at ? "#FFE14D" : "#fff", WebkitTextStroke: `16px ${T}`, paintOrder: "stroke fill", transform: k === at ? "translateY(-4px)" : undefined}}>{w.txt}</span>)}</div>; };
+/** passagem: uma onda (ou nuvem) sobe cobrindo a tela e revela a cena nova */
+const Passa = ({t, t0, tipo}: {t: number; t0: number; tipo: "agua" | "nuvem"}) => { const u = (t - t0 + 0.32) / 0.64; if (u <= 0 || u >= 1) return null; const y = mix(2100, -2360, u), c = tipo === "agua" ? ["#12A5C4", "#7FE3EA", "#0F8FB0"] : ["#BFE9FB", "#FFFFFF", "#A5DBF5"], H = 2180;
+  const faixa = (m: number) => { let d = `M-90 ${y + m}`; for (let x = -90; x < 1170; x += 180) d += ` q90 -150 180 0`; d += ` V${y + H - m}`; for (let x = 1170; x > -90; x -= 180) d += ` q-90 150 -180 0`; return d + "Z"; };
+  return <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{position: "absolute"}}><path d={faixa(0)} fill={c[1]} stroke={T} strokeWidth={12} /><path d={faixa(110)} fill={c[0]} />{[...Array(16)].map((_, k) => <circle key={k} cx={(k * 397) % 1080} cy={y + 260 + ((k * 631) % (H - 520))} r={26 + ((k * 37) % 60)} fill={k % 2 ? c[1] : c[2]} opacity={0.55} />)}</svg>; };
+export const Filme = () => { const t = useCurrentFrame() / 30, FIM = CONFIG.duracao, i = Math.max(0, CENAS.filter((k) => t >= k.t).length - 1), s = CENAS[i], f = CENAS[i + 1]?.t ?? FIM, u = lim((t - s.t) / (f - s.t)), z = s.suave ? vai(t, s.t, s.t + 2.4) : mix(u, u * u * (3 - 2 * u), 0.5), q = s.treme?.(t) ?? 0, cam = {x: mix(s.de.x, s.ate.x, z) + Math.sin(t * 71) * q, y: mix(s.de.y, s.ate.y, z) + Math.cos(t * 83) * q, s: mix(s.de.s, s.ate.s, z)};
+  return <AbsoluteFill style={{background: "#000"}}><svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{position: "absolute", isolation: "isolate"}}><Camera value={cam}>{s.mundo(t)}</Camera></svg>{s.frente && <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{position: "absolute"}}>{s.frente(t)}</svg>}
+    {CENAS.map((c, k) => (c.passa === "agua" || c.passa === "nuvem") && <Passa key={k} t={t} t0={c.t} tipo={c.passa} />)}<Legenda t={t} /><Vinheta t={t} de={VEM_DE} /><AbsoluteFill style={{background: "#000", opacity: vai(t, FIM - 0.4, FIM - 0.03)}} /></AbsoluteFill>; };

@@ -1,0 +1,26 @@
+// Peças de apoio de todo vídeo de ciência: pedreiro ajudante, rosto na janela, fundo, setas, rótulos, gráfico e a vinheta final
+import React from "react";
+import {Boneco} from "./Boneco";
+import {poseEm, type Chave, type Pose} from "./motor";
+import * as P from "./poses";
+import {Camada, L, T, lim, mix, vai, type Cam} from "./base";
+import {DIA, Grad, Nuvens, Rio, Sol} from "./pecas";
+import {CONFIG} from "./roteiro";
+export type Cena = {t: number; de: Cam; ate: Cam; mundo: (t: number) => React.ReactNode; frente?: (t: number) => React.ReactNode; treme?: (t: number) => number; passa?: "corte" | "agua" | "nuvem"; suave?: boolean};
+export const bate = (t: number, q: number, f = 16) => (t < q ? 0 : f * Math.exp(-(t - q) * 6));
+export const Ajudante = ({t, x, chao, s, ks, fix}: {t: number; x: number; chao: number; s: number; ks: Chave[]; fix?: Partial<Pose>}) => { if (t >= CONFIG.modal) return null; const p = {...poseEm(t, {...P.b0, ...P.em(x, s, chao), ...P.cam, ...P.cintL, ...P.cintR, colher: ""}, ks), ...fix}; return <Boneco q="p" p={p} boca={p.boca} t={t} en={0} />; };
+export const Domo = ({x, y, s}: {x: number; y: number; s: number}) => <g transform={`translate(${x} ${y}) scale(${s})`}><circle r={275} fill="#CFF7FF" opacity={0.25} /><circle r={275} fill="none" stroke={T} strokeWidth={34} /><circle r={275} fill="none" stroke="#F7BE2E" strokeWidth={18} /><path d="M-190 -120 Q-150 -200 -60 -226" fill="none" stroke="#fff" strokeWidth={24} strokeLinecap="round" opacity={0.85} /><path d="M-170 226 H170 V290 H-170Z" fill="#F7BE2E" {...L} strokeWidth={11} />{[-110, 0, 110].map((k) => <circle key={k} cx={k} cy={258} r={13} fill={T} />)}</g>;
+export const Rosto = ({t, x, y, s, ks}: {t: number; x: number; y: number; s: number; ks: Chave[]}) => <Ajudante t={t} x={x} chao={y + 1193 * s} s={s} ks={ks} />;
+export const Z = (x = 0, y = 0, s = 1): Cam => ({x, y, s});
+export const Fundo = ({t, y = 900, c = DIA, sol = true, p = 0.35, dx = 0}: {dx?: number; t: number; y?: number; c?: string[]; sol?: boolean; p?: number}) => <><Camada p={p * 0.5}><Grad c={c} y0={-200} y1={y} />{sol && <Sol x={210} y={330} />}<Nuvens t={t} /></Camada><Camada p={p}><Rio y={y} dx={dx} /></Camada></>;
+export const Rot = ({x, y, txt, tam = 56, cor = "#fff"}: {x: number; y: number; txt: string; tam?: number; cor?: string}) => <text x={x} y={y} textAnchor="middle" fontFamily="Sora" fontWeight={800} fontSize={tam} fill={cor} stroke={T} strokeWidth={tam * 0.22} paintOrder="stroke" strokeLinejoin="round">{txt}</text>;
+export const Seta = ({x, y, k, cor}: {x: number; y: number; k: number; cor: string}) => <g transform={`translate(${x} ${y}) scale(1 ${k})`}><path d="M-46 -90 H46 V10 H92 L0 110 L-92 10 H-46Z" fill={cor} {...L} strokeWidth={11} /></g>;
+export const Painel = ({y, h, cor = "#12305A", children}: {y: number; h: number; cor?: string; children: React.ReactNode}) => <g transform={`translate(0 ${y})`}><rect x={70} width={940} height={h} rx={28} fill={cor} {...L} strokeWidth={10} />{[...Array(8)].map((_, i) => <path key={i} d={`M${70 + (i + 1) * 104} 6 V${h - 6}`} stroke="#3E6BA8" strokeWidth={4} opacity={0.6} />)}<path d={`M76 ${h / 2} H1004`} stroke="#3E6BA8" strokeWidth={6} />{children}</g>;
+export const curva = (f: (u: number) => number, ate: number, h: number) => [...Array(141)].map((_, i) => i / 140).filter((u) => u <= ate).map((u, i) => `${i ? "L" : "M"}${(100 + u * 880).toFixed(1)} ${(h / 2 + f(u)).toFixed(1)}`).join(" ");
+const joinha = (t: number): Chave[] => { const em = (y: number): Partial<Chave> => ({l: [-215, y]}); return [{t, d: 0.14, ...P.riso, ...P.cam, lid: 0.1, low: 0.2, ...em(20), ml: "joinha", al: -6, rot: 6, tronco: -3}, {t: t + 0.33, d: 0.12, ...em(-25), rot: 9}, {t: t + 0.53, d: 0.14, ...em(20), rot: 5}, {t: t + 1, d: 0.12, ...em(-25), rot: -6},
+  {t: t + 1.2, d: 0.14, ...em(20), dl: 0.9, rot: -9}, {t: t + 1.63, d: 0.12, ...em(-25), dl: 0, rot: 6}, {t: t + 1.83, d: 0.14, ...em(20), rot: 3}, {t: t + 2.28, d: 0.14, ...em(-10), rot: 6}, {t: t + 2.53, d: 0.16, ...em(20), rot: 3}]; };
+/** de onde o pedreiro cresce na vinheta, em pontos da tela: onde ele estava na última cena, ou abaixo do quadro */
+export type VemDe = {x: number; chao: number; s: number};
+/** vinheta "dá like" do @anima.nos, igual em todos os vídeos: fundo escurece, pedreiro aceso faz joinha e pisca, arroba sobe junto. Não alterar */
+export const Vinheta = ({t, de = {x: 540, chao: 2700, s: 0.67}}: {t: number; de?: VemDe}) => { if (t < CONFIG.modal) return null; const u = vai(t, CONFIG.modal, CONFIG.modal + 0.32), s = mix(de.s, 0.67, u), chao = mix(de.chao, 1677, u), x = mix(de.x, 540, u), um = lim((t - CONFIG.modal) / 0.25), us = 1 - (1 - um) ** 3; const p = {...poseEm(t, {...P.b0, ...P.em(x, s, chao), ...P.contente, ...P.cam, ...P.cintL, ...P.cintR, colher: ""}, joinha(CONFIG.joinha)), x, s, y: chao - 978 * s};
+  return <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{position: "absolute"}}><rect width={1080} height={1920} fill="#08080C" opacity={0.8 * um} /><Boneco q="p" p={p} boca={p.boca} t={t} en={0} /><text transform={`translate(540 ${440 + (1 - us) * 500}) scale(${0.8 + 0.2 * us})`} textAnchor="middle" fontFamily="Sora" fontWeight={800} fontSize={112} fill="#FFE14D" opacity={um}>@anima.nos</text></svg>; };
