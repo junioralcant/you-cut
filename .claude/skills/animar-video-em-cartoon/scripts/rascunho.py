@@ -38,8 +38,8 @@ TK += comuns(at, D)
 fim = round(min(D - .1, max([k["b"] for k in F] + [x[1] for x in fixas] + [0]) + .3), 2); TK = [x for x in TK if x[0] < fim - .3]
 if TK[0][0] > 0: TK.insert(0, (0.0, None, None))
 # 2. caras pelo tipo de frase; variam em rodízio para não repetir
-PERG, DIZ, FIRME, OUVE = ["cisma", "incredulo", "encara"], ["deboche", "malandro", "sabio", "cisma"], ["pasmo", "bravo"], ["cisma", "deboche", "encara"]
-SF, SO = ["contente", "orgulho"], ["bobo", "duvida", "bobo", "contente"]; n = dict.fromkeys("abcdefg", 0); usadas = {"p": "", "s": ""}
+PERG, DIZ, FIRME, OUVE = ["cismao", "incredulo", "encarao"], ["debochao", "malandro", "sabio", "cismao"], ["furia", "arregala"], ["cismao", "debochao", "encarao"]
+SF, SO = ["metido", "contente", "apaixonado"], ["bobo", "duvida", "arregala", "contente"]; n = dict.fromkeys("abcdefg", 0); usadas = {"p": "", "s": ""}
 def roda(l, k, q):
     c = l[n[k] % len(l)]; n[k] += 1
     if c == usadas[q]: c = l[n[k] % len(l)]; n[k] += 1
@@ -66,34 +66,35 @@ for i, (a, tipo, v) in enumerate(TK):
     if b - a < .12: continue
     tem = not (G["joga"] and G["joga"] <= a and not (G["levanta"] and a > G["levanta"] + .33)); ergue = G["levanta"] if G["levanta"] and a <= G["levanta"] < b else None; mao = "...cintL, ...colherBaixa" if tem else "...vazia, ...cintL, ...cintR"; ouve = "{t: 0, ...em(%d), ...bobo}"
     fala = next((k["txt"] for k in F if k["a"] < b - .1 and k["b"] > a + .1), "")
-    if tipo == "escarra": cam, p, q = "...perto(320, 2.7)", f"[{{t: 0, ...em(310), ...nojo, {mao}, dir: 0}}, ...escarra({f2(v[0])}, {f2(v[1])})]", "[{t: 0, ...em(830), ...susto}]"
-    elif tipo == "cospe": cam, p, q = "...medio(500, 1.6)", f"[{{t: 0, ...em(280), ...junta, {mao}}}, ...cospe({f2(v)})]", f"[{ouve % 830}, ...reageCuspe({f2(v)})]"
-    elif tipo == "riso": cam, p, q = "...perto(330, 2)", f"[{{t: 0, ...em(310), ...pasmo, {mao}}}, ...seguraRiso({f2(v[0])}, {f2(v[1])})]", "[{t: 0, ...em(830), ...contente}]"
-    elif tipo == "aponta": cam, p, q = 'ordem: ["s", "p"], ...medio(560, 1.7)', f"[{{t: 0, ...em(330), ...deboche, ...dir, {mao}}}, ...apontaColher({f2(v)})]", f"[{{t: 0, ...em(790), ...contente}}, ...assusta({f2(v + .1)})]"
-    elif tipo == "cochicha": cam, p, q = 'ordem: ["s", "p"], cam: [520, 790, 2.0], ate: [540, 740, 3.4]', f"[{{t: 0, ...em(370), ...malandro, {mao}}}, ...cochicha({f2(v)})]", f"[{ouve % 760}, ...ouveSegredo({f2(v)})]"
-    elif tipo == "joga": cam, p, q = "", f"[{{t: 0, ...em(280), ...encara, {mao}}}, ...jogaColher({f2(v)})]", f"[{ouve % 830}, ...assusta({f2(v + .1)})]"
+    if tipo == "escarra": cam, p, q = "...longe(1.25)", f"[{{t: 0, ...em(310), ...nojo, {mao}, dir: 0}}, ...escarra({f2(v[0])}, {f2(v[1])})]", "[{t: 0, ...em(800), ...desespero}]"
+    elif tipo == "cospe": cam, p, q = "...longe(1.2)", f"[{{t: 0, ...em(280), ...junta, {mao}}}, ...cospe({f2(v)})]", f"[{ouve % 830}, ...reageCuspe({f2(v)})]"
+    elif tipo == "riso": cam, p, q = "...longe(1.25)", f"[{{t: 0, ...em(310), ...arregala, {mao}}}, ...seguraRiso({f2(v[0])}, {f2(v[1])})]", "[{t: 0, ...em(800), ...metido}]"
+    elif tipo == "aponta": cam, p, q = 'ordem: ["s", "p"], ...longe(1.25)', f"[{{t: 0, ...em(330), ...deboche, ...dir, {mao}}}, ...apontaColher({f2(v)})]", f"[{{t: 0, ...em(790), ...contente}}, ...assusta({f2(v + .1)})]"
+    elif tipo == "cochicha": cam, p, q = 'ordem: ["s", "p"], ...longe(1.28)', f"[{{t: 0, ...em(370), ...malandro, {mao}}}, ...cochicha({f2(v)})]", f"[{ouve % 760}, ...ouveSegredo({f2(v)})]"
+    elif tipo == "joga": cam, p, q = "...longe(1.12)", f"[{{t: 0, ...em(280), ...encara, {mao}}}, ...jogaColher({f2(v)})]", f"[{ouve % 830}, ...assusta({f2(v + .1)})]"
     else:
-        bate = any(a - .5 < x < b + .3 for x in G["batidas"]); soP = all(k["q"] == "p" for k in F if k["a"] < b - .15 and k["b"] > a + .15) and any(k["a"] < b - .15 and k["b"] > a + .15 for k in F)
-        m = "medio" if bate else ["largo", "medio", "perto"][giro % 3]; giro += 1
-        if m == "perto" and (not soP or b - a > 3.6): m = "medio"
-        if i == 0: m = "largo"
-        x1, x2 = {"largo": (285, 830), "medio": (330, 795), "perto": (320, 830)}[m]; cam = {"largo": "", "medio": "...medio(560, 1.5)", "perto": "...perto(330, 2.1)"}[m]
-        kp, kq = chaves(a, b, tem); p = linha(f"...em({x1}), ...{'cam, ...encara' if i == 0 else 'cisma'}, {mao}", kp); q = linha(f"...em({x2}), ...bobo", kq)
+        # câmera afastada: os dois de corpo inteiro; só o zoom varia um pouco de uma tomada para a outra
+        x1, x2 = 330, 830; cam = f"...longe({1.24 if i == 0 else [1.12, 1.2, 1.16, 1.24][giro % 4]})"; giro += 1
+        kp, kq = chaves(a, b, tem)
+        # gancho: três caras fortes e um gesto grande no primeiro segundo e meio
+        if i == 0: kp = [(.3, "...cismao, ...dir, rot: 9, tronco: 6"), (.95, "...arregala, ...cam, ...maos, est: 0.16, rot: -7, tronco: 0"), (1.1, "est: 0.08")] + [k for k in kp if k[0] > 1.4]
+        p = linha(f"...em({x1}), ...{'cam, ...encarao, ...queixo, rot: -4' if i == 0 else 'cismao'}, {'...colherBaixa' if i == 0 and tem else mao}", kp); q = linha(f"...em({x2}), ...bobo", kq)
     if ergue: p = p[:-1] + f", ...levantaColher({f2(ergue)})]"
     # quando as duas chaves começam juntas, a primeira do trecho já entra pronta no corte
     SAI.append(f"  // {fala[:60]}\n  {{t: {f2(a)}, lugar: \"terreno\",{' ' + cam + ',' if cam else ''}\n    p: {p},\n    s: {q}}},")
 fimTem = not G["joga"] or G["levanta"]
-SAI.append(f'  // fecho "dá like": o áudio entra com juntar_final.py\n  {{t: {f2(fim)}, lugar: "terreno", ordem: ["s", "p"], ...perto(330, 1.5),\n    p: [{{t: 0, ...em(320), ...encara, ...cam, {"...cintL, ...colherBaixa" if fimTem else "...vazia, ...cintL, ...cintR"}}}, ...joinha({f2(fim + .42)})],\n    s: [{{t: 0, ...em(830), ...bobo}}]}},')
+SAI.append(f'  // fecho "dá like": o áudio entra com juntar_final.py\n  {{t: {f2(fim)}, lugar: "terreno", ordem: ["s", "p"], ...longe(1.2),\n    p: [{{t: 0, ...em(320), ...encara, ...cam, {"...cintL, ...colherBaixa" if fimTem else "...vazia, ...cintL, ...cintR"}}}, ...joinha({f2(fim + .42)})],\n    s: [{{t: 0, ...em(830), ...bobo}}]}},')
 corpo = "\n".join(SAI); usa = lambda nomes: [x for x in nomes if re.search(rf"\b{x}\b", corpo)]
-poses = usa("bobo bravo cam cintL cintR cisma colherAlta colherBaixa contente deboche dir duvida em encara incredulo junta malandro maos medio nojo orgulho pasmo perto sabio susto vazia".split())
+poses = usa("apaixonado arregala bobo bravo cam cismao debochao desespero longe encarao furia metido queixo cintL cintR cisma colherAlta colherBaixa contente deboche dir duvida em encara incredulo junta malandro maos medio nojo orgulho pasmo perto sabio susto vazia".split())
 gestos = [x for x in "apontaColher assusta cochicha cospe escarra jogaColher joinha levantaColher ouveSegredo reageCuspe seguraRiso".split() if f"...{x}(" in corpo]
 arr = lambda l: "[" + ", ".join(f2(x) for x in l) + "]"
 o = f'''import type {{Chave}} from "./motor";
+import type {{Clima}} from "./luz";
 import type {{Quem}} from "./Boneco";
 import {{{", ".join(poses)}, type Cam}} from "./poses";
 import {{{", ".join(gestos + ["cuspida", "jogada"])}}} from "./gestos";
 export type Lugar = "terreno";
-export type Tomada = {{t: number; lugar: Lugar; p?: Chave[]; s?: Chave[]; ordem?: [Quem, Quem]; cam?: Cam; ate?: Cam; frente?: string; aperto?: number}};
+export type Tomada = {{t: number; lugar: Lugar; p?: Chave[]; s?: Chave[]; ordem?: [Quem, Quem]; cam?: Cam; ate?: Cam; frente?: string; aperto?: number; luz?: Clima}};
 export type Efeito = {{tipo: "tremor" | "poeira" | "acena"; de: number; ate: number; forca?: number; x?: number; y?: number; mao?: "l" | "r"; quem?: Quem}};
 // RASCUNHO gerado por rascunho.py: revisar legendas, caras, cenário e adesivos
 export const CONFIG = {{duracao: {f2(math.ceil((fim + 3.4) * 10) / 10)}, fim: {f2(math.ceil((fim + 3.4) * 10) / 10)}, modal: {f2(fim + .2)}, modalCobre: true, assinatura: "@anima.nos", recuo: 0.785}};
@@ -109,4 +110,5 @@ open(r, "w").write(o); open(f"{P}/analise/rascunho.ts", "w").write(o)
 if G["joga"] and not TOQ: print("AVISO: nenhuma queda de metal medida perto de joga; a colher crava no chão em vez de quicar")
 if not G["joga"] and Q: print(f"AVISO: há som de metal caindo em {[q[0] for q in Q]}; ver nos quadros e usar joga=")
 if not TIT[1]: print('AVISO: sem título; se o original tem tag no início, usar titulo="segundos:texto"')
+print("GANCHO: o rascunho põe caras de partida até 1,5 s; trocar pela cara e pelo gesto da piada deste vídeo (pedreiro.md)")
 print(f"RASCUNHO OK: {len(F)} legendas, {len(SAI)} tomadas; conferir {sum(bool(k['novo'] or k['certeza'] < .12) for k in F)} legendas marcadas")

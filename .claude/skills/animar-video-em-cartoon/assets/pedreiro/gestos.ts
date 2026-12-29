@@ -2,7 +2,7 @@
 // Ex.: p: [{t: 0, ...em(310), ...cintL, ...colherBaixa}, ...escarra(5.13, 5.92)]
 import type {Chave} from "./motor";
 import {cara, bravo, cam, caida, cintL, cisma, colherAlta, colherBaixa, cospe as caraCospe, deboche, dir, encara, incredulo, junta, malandro, maos, nojo, papel, pena, piscada, riso, ronco, segredo, segura, semPapel, susto, tampaBoca, tapa, vazia} from "./poses";
-// escarra de a até b; usar com o close perto(x + 10, 2.7)
+// escarra de a até b; usar com os dois em tela: duo(535, 1.8)
 export const escarra = (a: number, b: number): Chave[] => { const k = (b - a) / 0.75; return [
   {t: a, d: 0.12, ...ronco, rot: -12, tronco: -4}, {t: a + 0.19 * k, d: 0.1, rot: -19, inf: 0.5, treme: 2}, {t: a + 0.33 * k, d: 0.1, rot: -11, inf: 0.2, lid: 0.66},
   {t: a + 0.47 * k, d: 0.1, rot: -18, inf: 0.6, lid: 0.55}, {t: a + 0.63 * k, d: 0.1, rot: -12, inf: 0.8}, {t: b, d: 0.07, ...nojo, gogo: false, treme: 0, boca: "cerrada", inf: 0.8, rot: 2, tronco: 0, dir: 0.3}]; };

@@ -1,0 +1,32 @@
+# (nome, segundo, som, volume). Falas e colher são do original; o agudo da colher entra sozinho por BATIDAS
+import numpy as np
+for t,g in ((.05,.22),(.5,.16),(1.35,.3),(2.05,.2),(2.6,.16)):p("faísca",t,estalo(.12,9),g)
+p("susto",.47,mola(),.2);p("susto dono",1.74,mola(),.18)
+for k in range(6):p("passos",.15+k*.24,passo(),.16)
+p("garagem",10.45,pop(),.26);p("carro chega",14.5,vup(.8),.34);p("freio",15.2,rangido(.35),.22);p("susto",15.36,mola(),.24)
+p("corolla",18.4,pop(),.26);p("2022",22.2,papel(),.28);p("amante",27.86,junta((0,pop(),.7),(.06,tilim(4),.5)),.28);p("susto",28.0,mola(),.24);p("silêncio",30.55,grilo(),.14)
+for k in range(2):p("uma ou outra",32.8+k*.35,pop(620+k*120),.26)
+for k in range(6):p("várias",35.15+k*.11,pop(560+k*70),.26)
+p("auréola",36.96,notas((1047,1319,1568,2093),.07,.8),.2);p("sócio",43.0,papel(),.28);p("auréola cai",45.62,tilim(3),.24)
+p("risco",47.35,giz(9,.09),.34);p("risco",48.6,giz(8,.09),.26)
+for k in range(2):p("celulares",54.0+k*.14,pop(600+k*160),.28)
+p("susto",54.4,mola(),.22);p("casa",59.9,pop(),.26);p("no carro",62.45,junta((0,pop(),.7),(.08,tilim(4),.5)),.26);p("iphone",63.3,pop(),.24)
+toque=lambda:junta(*[(k*.13,tom(1318 if k%2 else 1047,1318 if k%2 else 1047,.11,2),1) for k in range(7)])
+p("celular toca",70.42,toque(),.16);p("celular toca",71.5,toque(),.12);p("susto",73.75,mola(),.24)
+p("esposa",75.4,pop(300),.28);p("celular toca",76.6,toque(),.24);p("esposa",77.75,pop(300),.24);p("menino",78.55,pop(),.24);p("dois",80.7,pop(820),.24)
+p("esposa",82.0,pop(300),.26);p("achou",83.5,junta((0,pop(),.7),(.08,tilim(4),.5)),.24);p("lupa",85.95,vup(.2),.28);p("susto",86.5,mola(),.22)
+p("faísca",88.92,estalo(.12,9),.24);p("caixa abre",89.6,rangido(.3),.24);p("celular sai",92.2,vup(.3),.3)
+p("susto",94.25,mola(),.18);p("fundo falso",97.4,junta((0,vup(.25),.8),(.26,estalo(.08,2),.8)),.34)
+p("celular voa",99.3,vup(.55),.34);p("celular entra",99.92,baque(),.34);p("caixa fecha",100.68,junta((0,estalo(.1,3),1),(.02,baque(),.5)),.4);p("sem sinal",100.8,tom(420,160,.4,2),.2)
+p("ama muito",103.74,tilim(4),.2)
+for k in range(1):p("várias",109.9,pop(),.24)
+for k in range(7):p("coração cresce",111.45+k*.48,tom(70,48,.18,3),.4)
+p("coração estoura",114.95,junta((0,puf(),.9),(.02,pop(),.7),(.1,tilim(8),.7)),.5)
+for k in range(8):p("corações",115.85+k*.24,pop(680+k*45),.16)
+p("silêncio",122.0,grilo(),.12);p("esposa ama",124.5,pop(),.24)
+for k in range(3):p("os outros",125.4+k*.25,pop(560+k*120),.3)
+p("susto",126.0,mola(),.26);p("assinatura",127.05,notas((1047,1319,1568),.07,.8),.16)
+# colher que ficou baixa debaixo da voz: soma outra vez o mesmo toque real
+def toque_real(t):
+    a=int((t-.012)*SR);c=sosfilt(butter(4,[4500,15000],"bandpass",fs=SR,output="sos"),V[a:a+int(.17*SR)].mean(1));return c*np.linspace(1,0,len(c))**.5
+for t,g in ((107.82,1.2),(107.96,1.1),(108.09,1.2),(118.66,.5)):p("reforço colher",t-.012,toque_real(t),g)

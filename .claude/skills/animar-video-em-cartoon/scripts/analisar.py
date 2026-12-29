@@ -5,7 +5,7 @@ import json, os, re, subprocess, sys, tempfile, wave
 import numpy as np
 from scipy.signal import butter, find_peaks, sosfilt
 if len(sys.argv) < 2: sys.exit("ERRO: uso: analisar.py <projeto> [PYVOZ]")
-P = sys.argv[1]; AQ = os.path.dirname(os.path.abspath(__file__)); VOZ = sys.argv[2] if len(sys.argv) > 2 else os.path.expanduser("~/Documents/YouCut/.venv/bin/python")
+P = sys.argv[1]; AQ = os.path.dirname(os.path.abspath(__file__)); VOZ = sys.argv[2] if len(sys.argv) > 2 else next((v for v in map(os.path.expanduser, ("~/.cache/pyannote-venv/bin/python", "~/Documents/YouCut/.venv/bin/python")) if os.path.exists(v)), sys.executable)
 BR = f"{P}/analise/palavras_brutas.json"
 if not os.path.exists(BR) and subprocess.run([sys.executable, f"{AQ}/transcrever.py", P], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode: sys.exit("ERRO: transcrição falhou; rodar transcrever.py para ver o motivo")
 W = []
@@ -100,7 +100,11 @@ for c in C:
     g = [c] + [k for k in perto(c) if .4 <= k["ag"] <= 5.5 and k["f"] > .03]; metal = .4 <= c["ag"] <= 5.5 and c["f"] > .06
     if metal and len(g) > 1 and max(k["sim"] for k in g) >= .35: bat.append(c["t"])
     elif metal and c["at"] > 20 and c["f"] > .1 and c["ag"] >= .8 and c["sim"] >= .3: (bat if c["at"] > 100 else talvez).append(c["t"])
-noq = lambda l: [b for b in l if not any(q[0] - .05 <= b <= q[-1] + .05 for q in quedas)]; bat, talvez = noq(bat), noq(talvez)
+noq = lambda l: [b for b in l if not any(q[0] - .05 <= b <= q[-1] + .05 for q in quedas)]; 
+# toque com voz por cima: a assinatura da colher acha o que o corte acima perde; vai para a lista a conferir
+sys.dont_write_bytecode = True; from achar_colher import colher
+ca, cb, cc = colher(P); json.dump(dict(provavel=sorted(ca + cb), talvez=cc), open(f"{P}/analise/colher.json", "w"))
+talvez = sorted(talvez + [v for v in ca + cb if not any(abs(v - w) < .08 for w in bat + talvez)]); bat, talvez = noq(bat), noq(talvez)
 # 4. cuspida: estalo fraco até 4 s depois da escarrada; pode ser muda, por isso a folha de quadros
 cos = []
 for a, b in esc:

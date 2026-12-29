@@ -6,6 +6,7 @@ set -euo pipefail
 P="$(cd "$1" && pwd)"; B="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; D="$(cd "$(dirname "$3")" && pwd)/$(basename "$3")"
 [ -f "$B" ] || { echo "ERRO: base não encontrada: $B" >&2; exit 1; }
 [ -e "$D" ] && { echo "ERRO: $D já existe; use o próximo número de versão" >&2; exit 1; }
+AQ="$(cd "$(dirname "$0")" && pwd)"; [ -n "${SEM_VOZES:-}" ] || python3 "$AQ/conferir_falas.py" "$P" --em-dia || exit 1  # SEM_VOZES=1 só quando não há pyannote
 cd "$P"; npx tsc --noEmit -p . || { echo "ERRO: TypeScript" >&2; exit 1; }
 T=$(mktemp -d "$P/out/emenda.XXXX")
 ffprobe -v error -select_streams v:0 -show_entries packet=pts_time,flags -of csv=p=0 "$B" > "$T/pacotes.csv"
@@ -20,7 +21,7 @@ print(max(k for k in K if k<=i), min([k for k in K if k>=f]+[n]), n)
 PYE
 )"
 [ -n "${N:-}" ] || { echo "ERRO: trecho inválido" >&2; exit 1; }
-npx remotion render src/index.ts Cartoon "$T/bruto.mp4" --frames=$I-$((F-1)) --muted --concurrency=4 --log=error --timeout=60000 > "$T/render.log" 2>&1 || { tail -n 15 "$T/render.log" >&2; echo "ERRO: render falhou" >&2; exit 1; }
+npx remotion render src/index.ts Cartoon "$T/bruto.mp4" --frames=$I-$((F-1)) --muted --concurrency=3 --gl=angle --log=error --timeout=60000 > "$T/render.log" 2>&1 || { tail -n 15 "$T/render.log" >&2; echo "ERRO: render falhou" >&2; exit 1; }
 ffmpeg -v error -i "$T/bruto.mp4" -an -vf "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p" -r 30 -c:v libx264 -crf 19 -preset fast -g 30 -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv -video_track_timescale 15360 "$T/novo.mp4"
 C=""; [ "$I" -gt 0 ] && C="$I"; [ "$F" -lt "$N" ] && C="${C:+$C,}$F"
 if [ -n "$C" ]; then ffmpeg -v error -i "$B" -map 0:v -an -c copy -f segment -segment_frames "$C" -reset_timestamps 1 -segment_format_options video_track_timescale=15360 "$T/p%d.mp4"; fi

@@ -46,12 +46,12 @@ const Cabeca = ({q, p, boca, t}: {q: Quem; p: Pose; boca: Boca; t: number}) => {
     {[-1, 1].map((s) => <ellipse key={s} cx={s * 180} cy={20} rx={24} ry={34} fill={pele} {...L} />)}<path d={forma} fill={pele} {...L} />
     <path d={ped ? "M-176 20 L-194 -90 Q-186 -180 -118 -206 Q-66 -262 20 -246 Q110 -262 160 -196 Q202 -150 176 20 Q150 130 70 120 Q0 150 -70 120 Q-150 130 -176 20Z" : "M-178 0 Q-180 100 0 110 Q180 100 178 0Z"} fill={ped ? CAB : CABS} {...L} />{!ped && <Capacete d={0} />}{p.cap < 2000 && <g transform={`translate(0 ${-p.cap})`}><Capelo t={t} /></g>}</g></g>;
   const olho = (s: number) => {
-    const R = s * p.dir > 0 ? 58 : 65, id = `${q}o${s}`, ly = -R + 2 * R * Math.min(0.92, p.lid + (s === -1 ? p.dl : 0)), lo = R - 2 * R * p.low;
+    const R = (s * p.dir > 0 ? 58 : 65) * p.olho, id = `${q}o${s}`, ly = -R + 2 * R * Math.min(0.92, p.lid + (s === -1 ? p.dl : 0)), lo = R - 2 * R * p.low;
     return <g key={s} transform={`translate(${s * 67 + d} -30)`}><clipPath id={id}><circle r={R} /></clipPath><circle r={R} fill="#fff" />
       <g clipPath={`url(#${id})`}><circle cx={p.ox * 35} cy={p.oy * 33} r={20 * p.pup} fill={T} /><circle cx={p.ox * 35 - 6} cy={p.oy * 33 - 7} r={6 * p.pup} fill="#fff" />
         {p.lid > 0.01 && <g><g transform={`rotate(${-s * p.inc} 0 ${ly})`}><rect x={-110} y={-190} width={220} height={190 + ly} fill={som} /><path d={`M-110 ${ly} H110`} {...L} strokeWidth={7} /></g></g>}{p.low > 0.01 && <g><path d={`M-80 ${lo + 8} Q0 ${lo - 8} 80 ${lo + 8} V90 H-80Z`} fill={som} /><path d={`M-80 ${lo + 8} Q0 ${lo - 8} 80 ${lo + 8}`} fill="none" {...L} strokeWidth={6} /></g>}</g><circle r={R} fill="none" {...L} /></g>;
   };
-  return <g transform={`rotate(${p.rot})`}><g transform="translate(0 -190)">
+  return <g transform={`rotate(${p.rot}) scale(${1 - p.est * 0.5} ${1 + p.est})`}><g transform="translate(0 -190)">
     {ped && <path transform={`translate(${-d * 0.25} 0)`} d={topete} fill={CAB} {...L} />}
     {[-1, 1].map((s) => <ellipse key={s} cx={s * 178 - d * 0.55} cy={14} rx={24} ry={34} fill={pele} {...L} />)}
     <clipPath id={`${q}c`}><path d={forma} /></clipPath><path d={forma} fill={pele} />
@@ -62,14 +62,15 @@ const Cabeca = ({q, p, boca, t}: {q: Quem; p: Pose; boca: Boca; t: number}) => {
     <path d={forma} fill="none" {...L} strokeWidth={9} />
     {ped ? <g transform={`translate(${d * 1.05} 0)`}><path d={`M-74 78 Q-40 52 0 66 Q40 52 74 78 Q${94 + inf * 0.4} ${130 + jq} 62 ${172 + jq} Q30 ${194 + jq} 0 ${194 + jq} Q-30 ${194 + jq} -62 ${172 + jq} Q${-94 - inf * 0.4} ${130 + jq} -74 78Z`} fill={CAB} /><path d={`M-54 102 Q0 86 54 102 Q62 ${142 + jq} 0 ${151 + jq} Q-62 ${142 + jq} -54 102Z`} fill={pele} /></g> : null}
     {!ped && <Capacete d={d} />}{olho(-1)}{olho(1)}
-    {[-1, 1].map((s, i) => <path key={s} transform={`translate(${s * 70 + d} ${-112 + (p.sob[i * 2] < 0 ? p.sob[i * 2] * 0.72 : p.sob[i * 2])}) rotate(${p.sob[i * 2 + 1]})`} d="M-44 8 Q0 -14 44 8" fill="none" stroke={ped ? "#0E090A" : CABS} strokeWidth={ped ? 24 : 17} strokeLinecap="round" />)}
+    {[-1, 1].map((s, i) => <path key={s} transform={`translate(${s * 70 + d} ${-112 - (p.olho - 1) * 52 + (p.sob[i * 2] < 0 ? p.sob[i * 2] * 0.72 : p.sob[i * 2])}) rotate(${p.sob[i * 2 + 1]})`} d="M-44 8 Q0 -14 44 8" fill="none" stroke={ped ? "#0E090A" : CABS} strokeWidth={ped ? 24 : 17} strokeLinecap="round" />)}
     {p.ruga > 0.05 && <g opacity={Math.min(1, p.ruga)} fill="none" stroke={som} strokeWidth={7} strokeLinecap="round"><path d={`M${-34 + d} ${-138 - p.ruga * 3} q18 -9 34 0 q16 9 32 0`} /><path d={`M${-24 + d} -122 q24 -8 48 0`} /></g>}
     {p.nariz > 0.05 && <g opacity={p.nariz} fill="none" stroke={T} strokeWidth={5} strokeLinecap="round"><path d={`M${-9 + d * 1.1} -96 l-5 20 M${9 + d * 1.1} -96 l5 20`} /><path d={`M${-34 + d * 1.4} 34 q-14 4 -14 16 M${34 + d * 1.4} 34 q14 4 14 16`} /></g>}
     {p.boch > 0.05 && <g opacity={p.boch} fill="none" strokeLinecap="round">{[-1, 1].map((k) => <g key={k}><path d={`M${k * 92 + d} ${50 - p.boch * 6} q${k * 26} 14 ${k * 16} 44`} stroke={T} strokeWidth={6} />{k * p.dir < 0.35 && <path d={`M${k * 136 + d * 0.8} ${-8 - p.boch * 4} q${k * 12} -8 ${k * 22} -2 M${k * 138 + d * 0.8} 6 q${k * 12} -2 ${k * 20} 6`} stroke={som} strokeWidth={6} />}</g>)}</g>}
     {p.inf > 0.05 && [-1, 1].map((k) => <ellipse key={k} cx={k * 122 + d * 0.8} cy={74} rx={34 * p.inf} ry={26 * p.inf} fill="#E88A74" opacity={0.6} />)}
     <path transform={`translate(${d * 1.4 + (p.coca ? Math.sin(t * 34) * 15 : 0)} ${34 - p.nariz * 6}) scale(${1 + p.nariz * 0.25} 1)`} d="M-18 0 Q-22 18 0 20 Q22 18 18 0" fill={pele} {...L} strokeWidth={6} />
-    <g transform={`translate(${d * 1.05 + p.bx} ${(ped ? 122 : 134) + jq * 0.35}) rotate(${p.br}) scale(${ped ? 0.84 : 0.78})`}>{<BocaSvg b={boca} h={p.hum} />}</g>
+    <g transform={`translate(${d * 1.05 + p.bx} ${(ped ? 122 : 134) + jq * 0.35}) rotate(${p.br}) scale(${(ped ? 0.84 : 0.78) * p.bs})`}>{<BocaSvg b={boca} h={p.hum} />}</g>
     {p.cap < 2000 && <g transform={`translate(${d * 0.35} ${-p.cap})`}><Capelo t={t} /></g>}
+    {p.veia > 0.05 && <g transform={`translate(${112 + d * 0.6} -128) scale(${p.veia * (1 + Math.sin(t * 22) * 0.14)})`} fill="none" strokeLinecap="round">{[[T, 17], ["#E0403A", 9]].map(([c, w]) => <path key={w} d="M-28 -8 Q-8 -8 -8 -28 M8 -28 Q8 -8 28 -8 M28 8 Q8 8 8 28 M-8 28 Q-8 8 -28 8" stroke={c as string} strokeWidth={w as number} />)}</g>}
     {p.suor && [0, 0.5].map((o) => { const u = (t * 0.9 + o) % 1; return <path key={o} transform={`translate(${o ? -150 : 150} ${-90 + u * 170})`} opacity={u > 0.85 ? 0 : 1} d="M0 -28 Q21 4 0 15 Q-21 4 0 -28Z" fill="#8FDCFF" stroke={T} strokeWidth={5} />; })}
   </g></g>;
 };

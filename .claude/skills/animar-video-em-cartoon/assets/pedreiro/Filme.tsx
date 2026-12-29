@@ -4,7 +4,8 @@ import {Boneco, type Quem} from "./Boneco";
 import {T} from "./Bocas";
 import {FRENTE, FUNDO, MEIO} from "./Cenarios";
 import {FONTES} from "./fontes";
-import {energia, falando, poseEm} from "./motor";
+import {calada, energia, falando, poseEm} from "./motor";
+import {LUZ, Luz} from "./luz";
 import {base} from "./poses";
 import {BATIDAS, CONFIG, COR, EFEITOS, LEG, TITULO, TOMADAS} from "./roteiro";
 if (typeof document !== "undefined") {
@@ -33,12 +34,12 @@ export const Filme = () => {
     if (fala) p.rot += Math.sin(t * 15) * (1 + en * 1.6);
     const passoOlho = Math.floor(t * 1.4 + (q === "s" ? 0.5 : 0)), ale = (n: number) => { const x = Math.sin(n * 91.7) * 4375.5; return x - Math.floor(x) - 0.5; };
     p.ox += ale(passoOlho) * 0.14; p.oy += ale(passoOlho + 50) * 0.1;
-    if (fala) { const f = en * 13; p.sob = [p.sob[0] - f, p.sob[1], p.sob[2] - f, p.sob[3]]; }
+    if (fala) { p.bs = Math.max(1, p.bs * 0.92) * (1 + en * 0.32); p.est += en * 0.03; const f = en * 17; p.sob = [p.sob[0] - f, p.sob[1], p.sob[2] - f, p.sob[3]]; }
     if (p.pernas === "anda") { p.y -= Math.abs(Math.sin(t * 11)) * 12; p.rot += Math.sin(t * 11) * 2; }
     for (const e of ativos) if (e.tipo === "acena" && (e.quem ?? "p") === q) { const m = e.mao ?? "r", f = e.forca ?? 40; p[m] = [p[m][0] + Math.sin(t * 14) * f, p[m][1] + Math.cos(t * 14) * f * 0.6]; }
     if (q === "p") { const {peso: w, golpe: g} = batida(t); if (w > 0) { const l0 = p.l, r0 = p.r; p.l = [mix(l0[0], 56, w), mix(l0[1], 236, w)]; p.r = [mix(r0[0], 236, w), mix(r0[1], 350, w)]; p.al = mix(p.al, 40, w); p.ar = mix(p.ar, mix(6, -34, g), w); if (w > 0.25) { p.colher = "r"; p.obj = "colher"; p.ml = "punho"; p.mr = "punho"; } p.pos = batida(t).pos; } }
     if (tom.aperto && dt > 0.35 && t < tom.aperto) { const v = Math.sin(t * 16) * 22; if (q === "p") p.r = [p.r[0], p.r[1] + v]; else p.l = [p.l[0], p.l[1] + v]; }
-    return <Boneco key={q} q={q} p={p} boca={fala ?? p.boca} t={t} en={en} />;
+    return <Luz key={q} id={`luz-${q}`} c={tom.luz ?? LUZ.dia()} u={p.s}><Boneco q={q} p={p} boca={fala ?? calada(p.boca, t)} t={t} en={en} /></Luz>;
   };
   const leg = LEG.find(([a, b]) => t >= a && t < b), grito = leg?.[4] === "grito", c = {t, dt};
   const treme = ativos.filter((e) => e.tipo === "tremor").reduce((v, e) => v + Math.sin(t * 90) * (e.forca ?? 14), grito ? Math.sin(t * 80) * 7 : 0);

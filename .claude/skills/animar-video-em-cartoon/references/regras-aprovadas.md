@@ -9,7 +9,7 @@ Vieram das correções no vídeo do pedreiro com o engenheiro (23/12/2026, vers�
 3. **Balão = adesivo.** Só o objeto, com contorno branco, fio escuro e balanço leve. Nada de nuvem, bolinhas ou moldura: foi recusado como "muito feio". Peças: `Balao`, `CENTRO` e o filtro `adesivo` em `Cenarios.tsx`. O arquivo de modelo `aberta` ainda traz a nuvem antiga: trocar.
 4. **Ação do ator que faz som vira ação do personagem**, no mesmo segundo: bater, jogar, derrubar, chutar, escarrar. Procurar todas antes de animar (ver "Achar as ações").
 5. **Só animar o que é claro no original.** Som duvidoso não vira gesto: perguntar o segundo ao usuário. Uma escarrada animada num ruído incerto foi recusada.
-6. **O som real manda.** Se o original já tem o barulho, não pôr efeito por cima.
+6. **O som real manda.** Se o original já tem o barulho, não pôr efeito sintético por cima. Colher e metal caindo são reforçados com o próprio som do original, porque somem debaixo da voz (`efeitos.py` já faz).
 7. **Gesto ou desenho novo: mandar opções em imagem antes de animar.** Uma folha só, com 3 opções por item, rotuladas (1, 2, 3 / A, B, C), salva na Mesa e aberta. Fazer numa cópia do projeto, cada opção num quadro, sem mexer em `src`.
 8. **Objeto que sai da mão continua existindo.** Fica onde caiu, em todas as tomadas, até o personagem pegar de volta. Conferir a mão vazia (`colher: ""`) na primeira chave de cada tomada do intervalo.
 
@@ -20,13 +20,30 @@ Vieram das correções no vídeo do pedreiro com o engenheiro (23/12/2026, vers�
 13. **Fecho "dá like":** depois da última fala, o personagem faz joinha e pisca, sem mexer a boca, com o áudio de `assets/da-like.m4a`. O arroba sobe junto (`CONFIG.modal`). `modalCobre: true` escurece também o personagem; `false` deixa ele aceso na frente. O áudio é de terceiros: lembrar o usuário uma vez.
 14. **Pose fora do comum:** folha com 3 opções antes de animar, também quando é o usuário que pede a pose. Rosto de cabeça para baixo foi recusado como "estranho".
 
+## Luz e movimento (aprovado em 27/12/2026)
+
+O usuário gostou da luz de um lado só, "sem exagerar". Peças em `src/luz.tsx`; no formato `pedreiro` já vem ligada; trocar por tomada com `luz: LUZ.tarde(-1)` em `TOMADAS`. Nos outros formatos, copiar `assets/pedreiro/luz.tsx` e envolver o `Boneco` com `Luz`.
+
+1. Nível `suave` em tudo, **inclusive no clímax**. O nível forte foi recusado em 28/12/2026 ("ficou bem exagerado, a sombra e a luz") e não existe mais em `luz.tsx`.
+2. A luz vem de algo que existe na cena (sol, janela, vitrine), do mesmo lado para todos os personagens: `LUZ.dia(-1)` esquerda, `LUZ.dia()` direita; também `tarde`, `noite` e `baixo`.
+3. `Raios` só com janela ou sol visível, `op` até 0.2. Nada de contorno dourado forte nem tela escurecida nas bordas.
+4. Diagrama, mapa, gráfico e texto ficam sem luz.
+5. Fundo distante levemente desfocado (`style={{filter: "blur(3px)"}}`), personagem e assunto nítidos.
+6. Gesto com peso: uma chave 0,16 s antes, recuando 16% do caminho, depois o gesto. O olho (`ox`) vira 0,13 s antes da cabeça (`dir`). Pé que bate no chão levanta `Po`.
+7. `Cruza` (ônibus, lençol) esconde a troca de cena: uma ou duas vezes por vídeo.
+8. Render sempre com `--gl=angle`, já nos scripts: sem a placa de vídeo os filtros enchem a memória e o disco.
+
+Exemplo completo: `output/cartoon/na-volta-a-gente-compra-2026-12-27/src` (fora do git; pode não existir em outra máquina).
+
 ## Vídeo do pedreiro
+
+Os quatro cuidados de `pedreiro.md` (gancho, barulho da colher e de metal caindo, caras fortes, os dois em tela com a câmera afastada) valem para todo vídeo.
 
 O personagem está salvo: criar o projeto no formato `pedreiro` e usar as peças de `pedreiro.md` (valem mais que as de `exemplo-pedreiro`).
 
 | Ação | Como achar | Peças |
 | --- | --- | --- |
-| Bate a colher na mão (no anel) | **Todas as vezes, sem pular nenhuma**, inclusive toque duplo e batida com fala por cima. `achar_batidas.py` lista os candidatos; confirmar cada um nos quadros a 12 ou mais por segundo, e ver também os trechos em que a colher está perto da outra mão sem candidato no som | `BATIDAS` em `roteiro.ts` (um segundo por toque), `batida()` em `Filme.tsx`: traz a colher à mão, encosta no segundo exato e solta faísca. O som é o do original |
+| Bate a colher na mão (no anel) | **Todas as vezes, sem pular nenhuma**, inclusive toque duplo e batida com fala por cima. `achar_batidas.py` lista os candidatos; confirmar cada um nos quadros a 12 ou mais por segundo, e ver também os trechos em que a colher está perto da outra mão sem candidato no som | `BATIDAS` em `roteiro.ts` (um segundo por toque), `batida()` em `Filme.tsx`: traz a colher à mão, encosta no segundo exato e solta faísca. O som é o do original, reforçado por `efeitos.py` |
 | Escarra | ruído rouco perto de 1.000 Hz, fora de palavra | `...ronco`: cabeça para trás, boca aberta, tracinhos na garganta; desligar depois com `gogo: false` |
 | Cospe | até uns 3 s depois da escarrada, mesmo com fala no meio: estalo seco e curto (cerca de 40 ms) com o corpo inclinado; ver o cuspe caindo a 24 quadros por segundo | `...cospe` + `CUSPIDAS`: de lado, gotas e "PTU!"; o outro se inclina para trás |
 | Joga ou derruba um objeto de metal | quadros mostram a mão abrindo; no áudio, tom metálico que continua soando (`analisar.py` lista queda e quiques) | `jogaColher(t)` e `jogada(t, x, {toques, chute})`: ela sai da mão uns 0,4 s antes do primeiro som, bate no chão **no instante do som**, quica nos toques e fica no chão; quem está junto se assusta |

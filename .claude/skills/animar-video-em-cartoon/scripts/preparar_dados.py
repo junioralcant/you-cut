@@ -3,11 +3,18 @@ import json, sys, wave
 import numpy as np
 sys.dont_write_bytecode = True
 from roteiro_leg import gestos, ler
-P = sys.argv[1]; L = ler(P); G = gestos(P); W = sorted(json.load(open(f"{P}/analise/palavras_brutas.json")), key=lambda w: w[1]); out = []
+P = sys.argv[1]; L = ler(P); G = gestos(P); A = np.frombuffer(wave.open(f"{P}/analise/a.wav").readframes(10**9), np.int16) / 32768
+vol = lambda t, d: float(np.sqrt((A[int(t * 16000):int((t + d) * 16000) + 1] ** 2).mean())) if int(t * 16000) < len(A) else 0.
+def comeco(a, b):
+    """O Whisper começa a palavra dentro do silêncio: a boca só abre quando a voz soa."""
+    lim = max(.012, .12 * max(vol(t, .05) for t in np.arange(a, b, .05))); t = a
+    while t < b and vol(t, .03) < lim: t += .01
+    return round(float(t), 2) if b - t >= .06 else a
+W = sorted(json.load(open(f"{P}/analise/palavras_brutas.json")), key=lambda w: w[1]); out = []
 for i, (w, a, b) in enumerate(W):
     if i + 1 < len(W): b = min(b, W[i + 1][1])
     if b - a <= .02: continue
-    m = (a + b) / 2; q = min(L, key=lambda l: max(l[0] - m, m - l[1], 0))[2]
+    a = comeco(a, b); m = (a + b) / 2; q = min(L, key=lambda l: max(l[0] - m, m - l[1], 0))[2]
     if q == "p":
         for g, x, y in G:
             if a < y and b > x:  # a palavra não passa por cima do gesto: fica com o lado maior que sobra
@@ -16,7 +23,7 @@ for i, (w, a, b) in enumerate(W):
         if b - a <= .04: continue
     out.append([w, a, b, q])
 json.dump(out, open(f"{P}/src/palavras.json", "w"), ensure_ascii=False)
-A = np.frombuffer(wave.open(f"{P}/analise/a.wav").readframes(10**9), np.int16) / 32768; n = 16000 / 30
+n = 16000 / 30
 R = [round(float(np.sqrt((A[int(i * n):int((i + 1) * n)] ** 2).mean())), 3) for i in range(int(len(A) / n))]
 json.dump(R, open(f"{P}/src/rms.json", "w"))
 sem = [f"{a:.1f}s {t}" for a, b, q, t in L if not any(a - .2 <= w[1] < b + .2 for w in out)]

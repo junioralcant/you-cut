@@ -17,6 +17,8 @@ Resultado: MP4 1080x1920, 30 fps, com personagens em SVG que falam em sincronia 
 
 ## Caminho rápido (vídeo do pedreiro)
 
+**Sempre lembrar**, porque o usuário cobra em todo vídeo: gancho com cara e gesto no primeiro segundo e meio; barulho da colher e de lata ou metal caindo; caras fortes; os dois em tela, de corpo inteiro e com a câmera afastada (`longe()`). Ver "Os quatro cuidados" em `pedreiro.md`.
+
 Usar este caminho no formato `pedreiro`; ele substitui as Etapas 2 e 3 e dá o ponto de partida da Etapa 4. Medido em 24/12/2026 contra os dois vídeos aprovados: quem fala certo em 112 de 114 legendas, 19 das 20 batidas achadas e a outra na lista "a conferir".
 
 1. `PY <skill>/scripts/analisar.py <P> <PYVOZ>` (cerca de 25 s por vídeo de 110 s): transcreve, separa vozes, recupera falas perdidas e acha batidas, escarrada, cuspida e objeto de metal caindo (com os quiques). Ler só o que ele imprime e a folha `analise/suspeitos.jpg`.
@@ -24,8 +26,10 @@ Usar este caminho no formato `pedreiro`; ele substitui as Etapas 2 e 3 e dá o p
 3. `python3 <skill>/scripts/rascunho.py <P> cospe=14.3 joga=64.44 levanta=67.2 riso=53.1-54.1 aponta=54.1 cochicha=94.6 "titulo=12.4:Texto da tag"` escreve `src/roteiro.ts` inteiro, com legendas, cortes, câmera, caras, gestos, título e fecho "dá like". Valor informado troca o do relatório; vazio apaga (`escarra=`). Não sobrescreve roteiro já editado.
 4. Corrigir em `src/roteiro.ts` as legendas (primeiro as `// CONFERIR`; o resto também é transcrição automática), acrescentar cenário e adesivos e trocar as caras nos momentos fortes da piada. O rascunho acerta o tempo, não o humor: as caras vêm em rodízio.
 5. **Encaixe de fala e gesto** (obrigatório): rodar `PY <skill>/scripts/preparar_dados.py <P>` e `PY <skill>/scripts/conferir_encaixe.py <P>` e resolver cada linha como em "Encaixe de fala e gesto" de `pedreiro.md`. Repetir sempre que `LEG`, palavra ou gesto mudar.
+   Depois, **quem fala, a cada 0,1 s** (obrigatório): `PYVOZ <skill>/scripts/conferir_falas.py <P>`, como em "Fala na pessoa certa".
 6. Rodar `PY <skill>/scripts/juntar_final.py <P>`: põe o áudio "dá like" sob a joinha do fecho.
-7. Prévia, e seguir da Etapa 5. `comparar_lado_a_lado.sh` continua obrigatório, uma vez, no fim.
+7. Rodar `node <skill>/scripts/conferir_pedreiro.mjs <P>` (obrigatório) e resolver cada linha: gancho, colher, metal caindo, rosto sozinho, câmera perto, caras fracas, luz e efeitos.
+8. Prévia, com quadros em 0,1, 0,6, 1,0 e 1,4 s para ver o gancho, e seguir da Etapa 5. `comparar_lado_a_lado.sh` continua obrigatório, uma vez, no fim.
 
 Economia: não reler scripts nem o `Boneco.tsx`; uma folha de prévia por rodada, só com os segundos alterados; quadros em tamanho grande só para o que estiver em dúvida.
 
@@ -60,6 +64,24 @@ Economia: não reler scripts nem o `Boneco.tsx`; uma folha de prévia por rodada
 6. Rodar `PY <skill>/scripts/preparar_dados.py <P>`. **Repetir sempre que `LEG` mudar**, senão a boca fica no personagem antigo.
 7. Rodar `PY <skill>/scripts/conferir_encaixe.py <P>` e resolver cada `VOZ SEM BOCA`: até um "é!" de 0,2 s precisa de boca e legenda.
 
+8. Rodar `PYVOZ <skill>/scripts/conferir_falas.py <P>` e resolver como em "Fala na pessoa certa".
+
+### Fala na pessoa certa
+
+Reclamação de 26/12/2026: "falas desencontradas". Três falas curtas saíram na boca errada e quatro legendas entraram antes da voz, e todas as outras conferências tinham passado. `conferir_vozes.py` dá uma nota só por legenda e não vê a troca de pessoa no meio dela. `conferir_falas.py` mede a voz a cada 0,1 s (cerca de 30 s) e grava em `analise/falas/` uma folha do original por ponto.
+
+| Linha | O que fazer |
+| --- | --- |
+| `TROCADO?` e `DUVIDA` | Abrir a folha: quem mexe a boca ali é quem fala. Se o rosto estiver pequeno, repetir com `--recorte x,y,largura,altura` (frações do quadro, ex.: `.45,.13,.34,.24`). Se for outra pessoa, dividir a legenda, dar a cada um a sua parte e acertar as palavras em `palavras_brutas.json` |
+| `ADIANTADA legenda` | Começar a legenda no segundo informado |
+| `ADIANTADA boca` | Rodar `preparar_dados.py` de novo; se continuar, corrigir a palavra |
+| `ATRASADA` | A fala de um passa por cima da legenda do outro: corrigir o fim ou o dono |
+
+- Sílaba repetida, fala de menos de 0,5 s e trecho que o Whisper traduz de um jeito diferente a cada vez são os pontos que mais erram. Transcrição estranha no meio de uma frase ("olha, não faça") costuma ser a outra pessoa falando.
+- `DUVIDA` pode ser alarme falso (riso, grito, batida, vozes juntas); só descartar depois de ver a boca. Não descartar por fazer sentido no texto. O que sobrar vai para a entrega, com o segundo.
+- Ao mudar o dono de uma fala, mudar também o corte da câmera, a cara e o gesto daquele segundo: quem fala está em tela e é quem se mexe.
+- `renderizar.sh` e `emendar.sh` param com `ERRO` se as falas mudaram depois da última conferência. Isso só garante que ela rodou, não que as linhas foram resolvidas.
+
 **Etapa 4: Elenco, cenário e atuação**
 
 1. Ler `<skill>/references/regras-aprovadas.md` (correções já pedidas pelo usuário; vale mais que os outros) e `<skill>/references/atuacao.md` (poses e limites do boneco). No formato `aberta`, ler também `<skill>/references/cena-aberta.md`, que vale mais que o outro onde os dois divergirem, e montar a tabela fala → mudança do cenário antes de animar.
@@ -79,7 +101,7 @@ Economia: não reler scripts nem o `Boneco.tsx`; uma folha de prévia por rodada
 **Etapa 6: Render e entrega**
 
 1. Rodar `bash <skill>/scripts/renderizar.sh <P> <P>/out/base-v<N>.mp4`. A entrega vai para `~/Desktop/<nome>-<AAAA-MM-DD>-v<N>.mp4`, sempre com número novo; os scripts não sobrescrevem.
-2. Pôr os efeitos sonoros: `<P>/efeitos_lista.py` e `PY <skill>/scripts/efeitos.py <P> <base.mp4> <saida.mp4>` (ver `regras-aprovadas.md`). O arquivo entregue é o que sai daqui; renderizar antes para `<P>/out/`.
+2. Pôr os efeitos sonoros: `<P>/efeitos_lista.py` e `PY <skill>/scripts/efeitos.py <P> <base.mp4> <saida.mp4>` (ver `regras-aprovadas.md`). O arquivo entregue é o que sai daqui; renderizar antes para `<P>/out/`. A linha `VOLUME` mede o resultado: não aumentar o som depois com `volume=`, que estoura o pico.
 3. Rodar `comparar_lado_a_lado.sh <P> <mp4>` e corrigir todo gesto do ator que faltar no cartoon. Extrair de 10 a 16 quadros **do MP4 final** e ver a folha, incluindo cada trecho alterado e a tela final.
 4. Abrir com `open` e responder em português, com o caminho do arquivo, o que mudou e as falas incertas com o segundo.
 5. Áudio ou roteiro de terceiro: lembrar uma vez de pedir autorização ao autor e dar o crédito na legenda do post.
@@ -88,9 +110,10 @@ Economia: não reler scripts nem o `Boneco.tsx`; uma folha de prévia por rodada
 
 ## Error Handling
 
-- **`delayRender "fontes"`**: a fonte precisa estar embutida em `src/fontes.ts`; não voltar para `staticFile`. Se persistir, baixar `--concurrency` para 3.
+- **`delayRender "fontes"`**: a fonte precisa estar embutida em `src/fontes.ts`; não voltar para `staticFile`. Se persistir, é computador carregado: repetir o mesmo `renderizar.sh`, que continua dos trechos prontos em `out/trechos-*` e roda um por vez quando a carga está alta.
+- **Render interrompido** (sessão caiu, computador reiniciou): repetir o mesmo comando. O MP4 final só aparece com todos os quadros conferidos; arquivo dentro de `out/trechos-*` não serve para entrega.
 - **Baixando o Chrome Headless**: o comando do Remotion rodou fora do projeto. Rodar dentro de `<P>`.
-- **`pyannote ausente`** (`PYVOZ` vazio): pular `conferir_vozes.py` e avisar que quem fala foi definido só por sentido e imagem.
+- **`pyannote ausente`** (`PYVOZ` vazio): pular `conferir_vozes.py` e `conferir_falas.py`, conferir a boca de cada fala curta nos quadros, renderizar com `SEM_VOZES=1` e avisar que quem fala foi definido só por sentido e imagem.
 - **`SEM SOM` ou "legenda sem palavra"**: o tempo da legenda está errado ou a transcrição perdeu a fala. Acrescentar a palavra em `<P>/analise/palavras_brutas.json` e repetir `preparar_dados.py`.
 - **Boca parada com som**: o corte de volume é 0,012 em `falando()` de `motor.ts`; baixar se o áudio for fraco.
 - **Print do usuário não abre** (`TemporaryItems/NSIRD_screencaptureui...`): o macOS já apagou o arquivo. Procurar antes capturas do mesmo minuto na Mesa (`ls -t ~/Desktop/Captura*`): a barra do QuickTime mostra o quadro (quadro ÷ 30 = segundo). Sem elas, pedir para salvar na Mesa ou dizer o segundo do vídeo; não adivinhar em silêncio.
