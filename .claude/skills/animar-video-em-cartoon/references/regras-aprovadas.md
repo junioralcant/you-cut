@@ -20,11 +20,22 @@ Vieram das correções no vídeo do pedreiro com o engenheiro (23/12/2026, vers�
 13. **Fecho "dá like":** depois da última fala, o personagem faz joinha e pisca, sem mexer a boca, com o áudio de `assets/da-like.m4a`. O arroba sobe junto (`CONFIG.modal`). `modalCobre: true` escurece também o personagem; `false` deixa ele aceso na frente. O áudio é de terceiros: lembrar o usuário uma vez.
 14. **Pose fora do comum:** folha com 3 opções antes de animar, também quando é o usuário que pede a pose. Rosto de cabeça para baixo foi recusado como "estranho".
 
+15. **Corpo e contato** (aprovado em 30/12/2026): naturalidade vem do tronco que se inclina, dos dois se aproximando e se tocando, e da reação de quem ouve; mudar só olho e boca não se nota. No `pedreiro` está pronto (ver "Corpo e contato" em `pedreiro.md`); nos outros formatos, aplicar a mesma ideia nas poses.
+
+16. **Boca na hora da voz** (30/12/2026): `alinhar_falas.py` em todo vídeo, antes de `preparar_dados.py`.
+17. **Ironia:** a cara diz o contrário da fala. **Gargalhada:** sempre com som, só rindo, com a mão na barriga. Ver "Ironia e gargalhada" em `pedreiro.md`.
+18. **Calor:** ondinhas laranja subindo em volta dos personagens, suor e chão rachado. Feixes de raio de sol sobre os dois foram recusados ("não gostei desses raios de sol").
+
+19. **Gole no som** (31/12/2026): barulho de beber no original = personagem bebendo naquele segundo, com biquinho pequeno, close no rosto e gogó só na engolida. Ver "Gole no som, biquinho e gogó" em `pedreiro.md`.
+20. **Ênfase na fala forte:** close, legenda grande e vogal esticada na frase que resume a piada.
+21. **Voz saindo = boca mexendo** (31/12/2026): abrir e fechar a cada sílaba, em toda fala, inclusive baixa, de criança ou por baixo da voz do outro. Boca aberta e imóvel é defeito igual a boca fechada. Ver "Boca que mexe em toda fala" no `SKILL.md`.
+22. **Dois sentados no carro ou num banco: câmera parada**, um enquadramento só, sem aproximar nem ir de um lado para o outro ("não gostei dessa movimentação da câmera", 31/12/2026).
+
 ## Luz e movimento (aprovado em 27/12/2026)
 
 O usuário gostou da luz de um lado só, "sem exagerar". Peças em `src/luz.tsx`; no formato `pedreiro` já vem ligada; trocar por tomada com `luz: LUZ.tarde(-1)` em `TOMADAS`. Nos outros formatos, copiar `assets/pedreiro/luz.tsx` e envolver o `Boneco` com `Luz`.
 
-1. Nível `suave` em tudo, **inclusive no clímax**. O nível forte foi recusado em 28/12/2026 ("ficou bem exagerado, a sombra e a luz") e não existe mais em `luz.tsx`.
+1. Nível `suave` em tudo, **inclusive no clímax**. Em 30/12/2026 ele pediu menos brilho: o contorno claro caiu para 0,12 e o halo saiu (já no modelo; não aumentar). O nível forte foi recusado em 28/12/2026 ("ficou bem exagerado, a sombra e a luz") e não existe mais em `luz.tsx`.
 2. A luz vem de algo que existe na cena (sol, janela, vitrine), do mesmo lado para todos os personagens: `LUZ.dia(-1)` esquerda, `LUZ.dia()` direita; também `tarde`, `noite` e `baixo`.
 3. `Raios` só com janela ou sol visível, `op` até 0.2. Nada de contorno dourado forte nem tela escurecida nas bordas.
 4. Diagrama, mapa, gráfico e texto ficam sem luz.
@@ -37,7 +48,7 @@ Exemplo completo: `output/cartoon/na-volta-a-gente-compra-2026-12-27/src` (fora 
 
 ## Vídeo do pedreiro
 
-Os quatro cuidados de `pedreiro.md` (gancho, barulho da colher e de metal caindo, caras fortes, os dois em tela com a câmera afastada) valem para todo vídeo.
+"Som no primeiro instante" e "Boca mexendo sem som" de `pedreiro.md` também são obrigatórios. Os quatro cuidados de `pedreiro.md` (gancho, barulho da colher e de metal caindo, caras fortes, os dois em tela com a câmera afastada) valem para todo vídeo.
 
 O personagem está salvo: criar o projeto no formato `pedreiro` e usar as peças de `pedreiro.md` (valem mais que as de `exemplo-pedreiro`).
 

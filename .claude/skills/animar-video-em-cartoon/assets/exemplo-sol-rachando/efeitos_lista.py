@@ -1,0 +1,11 @@
+# (nome, segundo, som, volume). As falas e a música do final são do original
+chia=lambda d:fil(ru(d),3000,9000)*np.minimum(1,T(d)/.06)*np.exp(-T(d)*3)
+bolha=lambda d:junta(*[(k*.085,tom(260+(k*137)%190+k*9,520+(k*137)%190+k*14,.07,16),.5+.5*((k*7)%5)/5) for k in range(int(d/.085)-1)])
+p("sol estala",.86,chia(.9),.3);p("chão racha",.9,estalo(.45,7),.3);p("susto",.88,mola(),.14)
+p("aponta",2.95,vup(.2),.16);p("ideia",4.2,pop(520),.24);p("passo",4.75,passo(),.14);p("dúvida",6.3,pop(560),.22);p("some",7.68,pop(300),.16)
+p("abaixa",9.08,vup(.25),.2);p("copos",9.62,junta((0,sino(2350,.5),.8),(.07,sino(2790,.5),.7)),.24);p("susto",9.7,mola(),.16)
+p("procura",10.85,vup(.25),.2);p("garrafa",11.2,junta((0,baque(),.5),(.02,notas((784,988,1319),.06,.7),.5)),.3)
+p("serve",15.05,bolha(2.2),.24);p("pega copo",17.98,pano(),.24);p("gole",18.45,tom(300,170,.16,10),.26);p("queima",18.78,junta((0,mola(),.6),(0,chia(1.0),.8)),.26)
+p("pega garrafa",20.1,pano(),.26);p("gole",22.5,tom(300,170,.16,10),.22);p("sol",24.0,notas((1319,1568,2093),.07,.7),.15)
+p("serve",24.5,bolha(3.0),.22);p("silêncio",27.8,pop(300),.12);p("anoitece",28.3,tom(700,180,.55,2),.2);p("grilo",28.75,grilo(),.12)
+p("dia volta",31.0,vup(.3),.24);p("assinatura",31.1,notas((1047,1319,1568),.07,.8),.16)

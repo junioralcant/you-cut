@@ -2,7 +2,7 @@
 import React from "react";
 /** sempre suave, inclusive no clímax: o nível forte foi recusado em 28/12/2026 e saiu daqui; nenhuma = como era antes */
 export type Nivel = "suave" | "nenhuma";
-const NIVEIS = {suave: {rim: 0.45, halo: 0.3, sombra: 0.6, amb: 0.6}};
+const NIVEIS = {suave: {rim: 0.12, halo: 0, sombra: 0.45, amb: 0.6}};
 /** lx, ly: de onde vem a luz (-1 esquerda ou cima, 1 direita ou baixo). amb: multiplicador r g b */
 export type Clima = {lx: number; ly: number; rim: string; sombra: string; k: number; amb: [number, number, number]; nivel?: Nivel};
 const lado = (c: Clima) => (lx: 1 | -1 = 1, nivel: Nivel = "suave"): Clima => ({...c, lx: c.lx * lx, nivel});

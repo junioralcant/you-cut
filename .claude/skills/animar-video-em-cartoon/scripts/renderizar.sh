@@ -4,6 +4,7 @@ set -uo pipefail
 [ $# -eq 2 ] || { echo "ERRO: uso: renderizar.sh <projeto> <saida.mp4>" >&2; exit 1; }
 P="$(cd "$1" && pwd)"; D="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; [ -e "$D" ] && { echo "ERRO: $D já existe; use o próximo número de versão" >&2; exit 1; }
 AQ="$(cd "$(dirname "$0")" && pwd)"; [ -n "${SEM_VOZES:-}" ] || python3 "$AQ/conferir_falas.py" "$P" --em-dia || exit 1  # SEM_VOZES=1 só quando não há pyannote
+python3 "$AQ/conferir_boca.py" "$P" || exit 1  # boca parada com voz saindo não vai para o render
 S=$(sed -nE 's/.*CONFIG = \{duracao: ([0-9.]+).*/\1/p' "$P/src/roteiro.ts"); [ -n "$S" ] || { echo "ERRO: CONFIG.duracao não encontrada" >&2; exit 1; }
 N=$(python3 -c "print(round($S*30))"); cd "$P"
 npx tsc --noEmit -p . || { echo "ERRO: TypeScript" >&2; exit 1; }

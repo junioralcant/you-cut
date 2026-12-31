@@ -1,6 +1,7 @@
 """Confere, a cada 0,1 s, se a voz é de quem está mexendo a boca, e se a boca ou a legenda começa antes da voz.
 Uso: PYVOZ conferir_falas.py <projeto> [--recorte x,y,l,a]   (depois de preparar_dados.py; recorte dos rostos no original, de 0 a 1)
-     python3 conferir_falas.py <projeto> --em-dia             (só diz se a conferência vale para as falas atuais)
+     acrescentar vistos=1.21,40.3 com o segundo de cada TROCADO? já visto na boca do ator e que está certo
+     python3 conferir_falas.py <projeto> --em-dia             (diz se a conferência vale para as falas atuais e se sobrou TROCADO?)
 Cada linha tem uma folha em analise/falas/ com o rosto dos atores a 10 quadros por segundo: quem mexe a boca ali é quem fala."""
 import glob, hashlib, json, os, subprocess, sys, warnings, wave
 sys.dont_write_bytecode = True
@@ -9,8 +10,10 @@ if len(sys.argv) < 2: sys.exit("ERRO: uso: conferir_falas.py <projeto> [--recort
 P = sys.argv[1]; L = ler(P); W = json.load(open(f"{P}/src/palavras.json")); SELO = f"{P}/analise/falas_conferidas.json"
 marca = hashlib.md5(json.dumps([L, W]).encode()).hexdigest()
 if "--em-dia" in sys.argv:
-    ok = os.path.exists(SELO) and json.load(open(SELO)).get("marca") == marca
+    s = json.load(open(SELO)) if os.path.exists(SELO) else {}; ok = s.get("marca") == marca
+    if ok and s.get("trocados"): sys.exit("ERRO: fala na boca errada sem resolver em " + ", ".join(f"{k:.2f}" for k in s["trocados"]) + " s; ver a boca do ator na folha e corrigir o dono, ou rodar de novo com vistos=<segundos> se estiver certo")
     sys.exit(0 if ok or len({l[2] for l in L}) < 2 else "ERRO: as falas mudaram ou nunca foram conferidas; rodar PYVOZ conferir_falas.py <projeto> e resolver cada linha")
+vistos = [float(v) for a in sys.argv if a.startswith("vistos=") for v in a[7:].split(",") if v]
 rec = [float(v) for v in sys.argv[sys.argv.index("--recorte") + 1].split(",")] if "--recorte" in sys.argv else [0, .05, 1, .5]
 warnings.filterwarnings("ignore")
 import numpy as np
@@ -77,5 +80,5 @@ for a, b, m in o:
         if len(J) == 4: [k.wait() for k in J]; J = []
     print(m + (f"  -> analise/falas/{n}" if n else ""))
 [k.wait() for k in J]
-json.dump(dict(marca=marca, linhas=[k[2] for k in o]), open(SELO, "w"), ensure_ascii=False, indent=1)
+json.dump(dict(marca=marca, linhas=[k[2] for k in o], trocados=[round(float(k[0]), 2) for k in o if k[2].startswith("TROCADO") and not any(abs(k[0] - v) < .15 for v in vistos)]), open(SELO, "w"), ensure_ascii=False, indent=1)
 print(f"FALAS OK: {len(W)} palavras, {len(o)} pontos a resolver")

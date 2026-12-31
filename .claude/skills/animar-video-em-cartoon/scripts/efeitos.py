@@ -30,6 +30,7 @@ pop=lambda f=420:tom(f,f*2.4,.09,18)
 vup=lambda d=.35:varre(d,400,2600)
 baque=lambda:junta((0,tom(130,42,.5,8,(1,.5,.2)),1),(0,fil(ru(.09),900)*np.exp(-T(.09)*45),.9))
 passo=lambda:junta((0,tom(150,80,.09,30),1),(0,fil(ru(.07),500,1800)*np.exp(-T(.07)*60),.7))
+pano=lambda:junta((0,tom(170,80,.12,22),1),(0,fil(ru(.09),250,1500)*np.exp(-T(.09)*50),.9)) # toque no corpo ou no ombro: surdo, para não parecer a colher
 def sino(f,d=1.1):
     t=T(d);return sum(a*np.sin(2*np.pi*f*m*t)*np.exp(-t*k) for m,a,k in((1,1,4),(2.76,.45,7),(5.4,.2,12)))*np.minimum(1,t/.002)
 def metal():
@@ -52,12 +53,15 @@ corre=lambda n,i:junta(*[(k*i,passo(),1-.55*k/n) for k in range(n)])
 triste=lambda:junta(*[(a,fil(np.sign(np.sin(2*np.pi*np.cumsum(f*(1+.02*np.sin(2*np.pi*6*T(d))))/SR)),1100)*np.minimum(1,T(d)/.03)*np.minimum(1,(d-T(d))/.08),1) for a,f,d in((0,392,.24),(.27,370,.24),(.54,349,.24),(.81,330,.7))])
 L=[]
 def p(n,t,s,g):L.append((n,t,s,g))
-exec(compile(open("efeitos_lista.py").read(),"efeitos_lista.py","exec"))
-# volume segue a voz: sob fala o efeito baixa, no silêncio ele aparece
-nivel=np.sqrt(uniform_filter1d((V.mean(1))**2,int(.3*SR)));ref=np.percentile(nivel,90)
 # colher no anel e metal caindo: é o som REAL do original, só o agudo do metal somado de novo para não sumir debaixo da voz
 def real(t,d=.17):
     a=max(0,int((t-.012)*SR));c=sosfilt(butter(4,[4500,15000],"bandpass",fs=SR,output="sos"),V[a:a+int(d*SR)].mean(1));n=len(c);return c*np.minimum(1,np.arange(n)/SR/.002)*np.linspace(1,0,n)**.5
+# trecho baixo do próprio original (gole, estalo do lábio, engolida) para somar mais alto: p("gole real",1.9,orig(1.9,2.27),3.2)
+def orig(a,b):
+    x=V[int(a*SR):int(b*SR)].mean(1).copy();k=int(.02*SR);x[:k]*=np.linspace(0,1,k);x[-k:]*=np.linspace(1,0,k);return fil(x,250,7000)
+exec(compile(open("efeitos_lista.py").read(),"efeitos_lista.py","exec"))
+# volume segue a voz: sob fala o efeito baixa, no silêncio ele aparece
+nivel=np.sqrt(np.maximum(0,uniform_filter1d((V.mean(1))**2,int(.3*SR))));ref=np.percentile(nivel,90)
 forca=lambda t:.45+.25*min(1,nivel[min(N-1,int(t*SR))]/ref)  # mais alto quando há fala por cima
 import re
 RT=open("src/roteiro.ts").read();num=lambda m:[float(v) for v in m[1].split(",") if v.strip()] if m else []
@@ -70,6 +74,17 @@ if not L:sys.exit("ERRO: efeitos_lista.py sem nenhum p(...)")
 pico=np.percentile(np.abs(V).max(1),99.5)
 for n,t,s,g in L:
     i=int(t*SR);s=s[:N-i]/(np.abs(s).max()+1e-9);fala=min(1,nivel[i:i+len(s)].mean()/ref);E[i:i+len(s)]+=s*g*pico*(1-.45*fala)
+# gargalhadas de risadas.py, na altura das falas; música alta por baixo abaixa enquanto riem
+if os.path.exists("analise/risadas.json"):
+    import json;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));sys.dont_write_bytecode=True;import risadas as RI
+    from roteiro_leg import ler;LR=json.load(open("analise/risadas.json"));LG=ler(".");AR=RI.fonte() if LR else None;tt=np.arange(N)/SR
+    for q,t,ini,d,tom_ in LR:
+        x=RI.som(AR,ini,d,tom_,SR);x=np.tanh(3.5*x/np.abs(x).max());i=int(t*SR);x=x[:N-i];junto=any(z[1]!=t and z[1]<t+d and z[1]+z[3]>t for z in LR)
+        x*=ref*(.46 if junto else .62)/np.sqrt((x**2).mean());E[i:i+len(x)]+=x;L.append(("risada "+q,t,x,1))
+    B=np.zeros(N)
+    for q,t,ini,d,tom_ in LR:B=np.maximum(B,np.clip((tt-t+.1)/.1,0,1)*np.clip((t+d+.15-tt)/.15,0,1))
+    for a,b,_,_ in LG:B[(tt>=a-.05)&(tt<b+.1)]=0
+    B*=nivel>.35*ref;B=uniform_filter1d(B,int(.08*SR));V=V*(1-.62*B)[:,None]
 E[-int(.25*SR):]*=np.linspace(1,0,int(.25*SR))
 mix=V+E[:,None]
 w=wave.open("out/bruto.wav","wb");w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((np.clip(mix*.5,-1,1)*32767).astype("<i2").tobytes());w.close()

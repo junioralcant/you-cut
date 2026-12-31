@@ -44,8 +44,8 @@ export const aflito = cara({sob: SOB.medo, lid: 0, pup: 0.7, boca: "cerrada", hu
 export const papel: Partial<Pose> = {colher: "l", obj: "papel", l: [-70, 330], ml: "punho", al: -4, r: [130, 330], mr: "punho", ar: -30};
 export const mostra: Partial<Pose> = {colher: "l", obj: "papel", l: [-230, 110], ml: "punho", al: -8, ...cintR};
 export const semPapel: Partial<Pose> = {colher: "", ...cintL, ...cintR};
-export const b0: Pose = {x: 300, y: 755, s: E, rot: 0, tronco: 0, dir: 0, ox: 0, oy: 0, lid: 0.08, pup: 1, sob: SOB.neutro, l: [-180, 400], r: [180, 400], ml: "punho", mr: "punho", al: 180, ar: 180, boca: "reta", colher: "", obj: "colher", costas: false, pernas: "pe", gloss: 0, dl: 0, low: 0, br: 0, bx: 0, giro: 0, treme: 0, suor: false, lf: true, inc: 0, ruga: 0, boch: 0, nariz: 0, hum: 0, inf: 0, cap: 9999, olho: 1, est: 0, bs: 1, veia: 0};
-export const base: Record<Quem, Pose> = {p: {...b0, ...dir, colher: "r"}, s: {...b0, x: 830, ...esq, ...papel}};
+export const b0: Pose = {x: 300, y: 755, s: E, rot: 0, tronco: 0, dir: 0, ox: 0, oy: 0, lid: 0.08, pup: 1, sob: SOB.neutro, l: [-180, 400], r: [180, 400], ml: "punho", mr: "punho", al: 180, ar: 180, boca: "reta", colher: "", obj: "colher", costas: false, pernas: "pe", gloss: 0, dl: 0, low: 0, br: 0, bx: 0, giro: 0, treme: 0, suor: false, lf: true, inc: 0, ruga: 0, boch: 0, nariz: 0, hum: 0, inf: 0, cap: 9999, qx: 0, ag: 0, om: 0, olho: 1, est: 0, bs: 1, veia: 0};
+export const base: Record<Quem, Pose> = {p: {...b0, ...dir, colher: "r"}, s: {...b0, x: 830, ...esq, ...semPapel}};
 export const perto = (x: number, z = 2.3): {cam: Cam; ate: Cam} => ({cam: [x + 20, 725, z + 1], ate: [x + 14, 708, z + 1.6]});
 export const medio = (x = 550, z = 1.45): {cam: Cam; ate: Cam} => ({cam: [x, 850, z], ate: [x, 840, z + 0.14]});
 // ENQUADRAMENTO PADRÃO (pedido em 29/12/2026): os dois de corpo inteiro, p em(330) e s em(830); zoom de 1,05 a 1,25, até 1,35 no clímax
@@ -79,4 +79,11 @@ export const pincaL: Partial<Pose> = {l: [-215, -90], ml: "pinca", al: -8};
 export const espalmaS: Partial<Pose> = {l: [-290, 60], r: [290, 60], ml: "aberta", mr: "aberta", al: -22, ar: 22};
 // take de desenho: achata e depois estica com o olho saltado
 export const take = (t: number, c: Partial<Pose>, mais: Partial<Pose> = {}) => [{t: t - 0.14, d: 0.1, est: -0.13, lid: 0.7, rot: 0}, {t, d: 0.08, ...c, est: 0.16, ...mais}, {t: t + 0.12, d: 0.12, est: (c.est ?? 0) as number}];
-export const CARAS_FORTES = {arregala, furia, cismao, debochao, nojao, acelera, encarao, gargalha, seguraForte, desespero, metido, apaixonado};
+// ironia (aprovadas em 30/12/2026, Sol rachando): a cara diz o contrário da fala
+export const fingido = cara({sob: [-46, -14, -46, 14], lid: 0.34, low: 0.24, olho: 1.08, bs: 1.35, boca: "meio", hum: 1, boch: 1, ruga: 0.5, br: -8, bx: 8});
+export const coitado = cara({sob: [-20, -30, -20, 30], lid: 0.3, low: 0.26, bs: 1.3, boca: "meio", hum: 0.8, boch: 1, ruga: 0.7, br: -7, bx: 7});
+export const pisca = cara({sob: [12, 12, -46, -12], lid: 0.04, dl: 0.94, low: 0.18, bs: 1.35, boca: "meio", hum: 1, boch: 1, br: -10, bx: 9, inc: -5});
+export const delicia = cara({sob: [-40, -10, -40, 10], lid: 0.9, low: 0.2, boca: "sorriso", hum: 1, boch: 1, bs: 1.2, ruga: 0.4, est: 0.05});
+// mão na barriga de tanto rir: com RISADAS e a cara gargalha
+export const barriga: Partial<Pose> = {r: [48, 300], mr: "aberta", ar: -80};
+export const CARAS_FORTES = {fingido, coitado, pisca, arregala, furia, cismao, debochao, nojao, acelera, encarao, gargalha, seguraForte, desespero, metido, apaixonado};

@@ -16,6 +16,10 @@ export const JOGADA: ReturnType<typeof jogada> | null = jogada(9, 280, {toques: 
 export const BALOES: {de: number; ate: number; tipo: string; x: number; y: number; k?: number}[] = [];
 export const LEG: [number, number, Quem, string, "grito"?][] = [];
 export const EFEITOS: Efeito[] = [];
+// tamanho da boca só enquanto fala: {s: 1.2} para criança ou rosto pequeno na tela
+export const BOCA: Partial<Record<Quem, number>> = {};
+// gargalhadas: [quem, início, fim] com som nosso, ou [quem, início, fim, "original"] se a risada já está no áudio; depois rodar risadas.py
+export const RISADAS: [Quem, number, number, "original"?][] = [];
 export const TOMADAS: Tomada[] = [
   // GANCHO: três caras fortes e um gesto grande até 1,5 s, com os dois em tela
   {t: 0, lugar: "terreno", ...longe(1.24, 0.03), p: [{t: 0, ...em(310), ...encarao, ...cam, ...queixo, ...colherBaixa, rot: -4}, {t: 0.3, d: 0.14, ...cismao, ...dir, rot: 9, tronco: 6}, {t: 1.3, d: 0.1, ...arregala, ...cam, ...maos, est: 0.16, rot: -7, tronco: 0}, {t: 1.45, d: 0.12, est: 0.08}], s: [{t: 0, ...em(800), ...metido}]},

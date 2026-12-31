@@ -45,20 +45,22 @@ def roda(l, k, q):
     if c == usadas[q]: c = l[n[k] % len(l)]; n[k] += 1
     usadas[q] = c; return c
 def caraP(x): return roda(PERG, "a", "p") if "?" in x else roda(FIRME, "b", "p") if "!" in x else roda(DIZ, "c", "p")
+# o corpo fala junto: pergunta avança, exclamação estica, o resto troca o peso de lado
+def corpoP(x, g): return "tronco: 9, qx: 22, ag: 14" if "?" in x else "tronco: 0, qx: 0, ag: -8" if "!" in x else f"tronco: {(-1) ** g * 5}, qx: {(-1) ** g * 14}, ag: {6 if g % 2 else 0}"
 def chaves(a, b, colher):
     p, q = [], []; g = 0
     for k in F:
         if k["b"] < a + .15 or k["a"] > b - .15: continue
         t0 = max(k["a"], a); g += 1; ini = t0 <= a + .12
         if k["q"] == "p":
-            p.append((t0, f"...{caraP(k['txt'])}, rot: {(-1) ** g * 4}, tronco: {3 if '?' in k['txt'] else 0}")); q.append((t0 + .2, f"...{roda(SO, 'e', 's')}, rot: 0"))
+            p.append((t0, f"...{caraP(k['txt'])}, rot: {(-1) ** g * 6}, {corpoP(k['txt'], g)}")); q.append((t0 + .2, f"...{roda(SO, 'e', 's')}, rot: 0, tronco: {5 if '?' in k['txt'] else -4}, qx: {8 if '?' in k['txt'] else -8}"))
             if k["b"] - k["a"] > 1.6 and colher and not any(t0 - .5 < x < k["b"] + .5 for x in G["batidas"]): p.append(((t0 + k["b"]) / 2, "...colherAlta" if g % 2 else "...maos")); p.append((k["b"] - .1, "...cintL, ...colherBaixa"))
         else:
-            q.append((t0, f"...{roda(SF, 'd', 's')}, rot: 6")); q.append((t0 + .22, "rot: -3")); p.append((t0 + .15, f"...{roda(OUVE, 'f', 'p')}, rot: 0"))
+            q.append((t0, f"...{roda(SF, 'd', 's')}, rot: 7, tronco: -4, qx: -10, ag: 18")); q.append((t0 + .22, "rot: -4, ag: 0")); p.append((t0 + .15, f"...{roda(OUVE, 'f', 'p')}, rot: 0"))
     return p, q
 def linha(ini, ks):
     v = [f"{{t: 0, {ini}}}"]
-    for t, c in sorted(ks, key=lambda x: x[0]): v.append(f"{{t: {f2(t)}, {c}}}")
+    for t, c in sorted(ks, key=lambda x: x[0]): v.append(c if re.match(r"\.\.\.\w+\(\d", c) else f"{{t: {f2(t)}, {c}}}")
     return "[" + ", ".join(v) + "]"
 SAI, giro = [], 0
 for i, (a, tipo, v) in enumerate(TK):
@@ -78,7 +80,18 @@ for i, (a, tipo, v) in enumerate(TK):
         kp, kq = chaves(a, b, tem)
         # gancho: três caras fortes e um gesto grande no primeiro segundo e meio
         if i == 0: kp = [(.3, "...cismao, ...dir, rot: 9, tronco: 6"), (.95, "...arregala, ...cam, ...maos, est: 0.16, rot: -7, tronco: 0"), (1.1, "est: 0.08")] + [k for k in kp if k[0] > 1.4]
+        # contato de partida: a cada três tomadas de conversa, cutucada na pergunta dele ou tapinha na fala do outro
+        k0 = next((k for k in F if a - .05 <= k["a"] < b - 1.2), None); toque = None
+        if i and k0 and giro % 3 == 0 and tem and not ergue and not any(a - .6 < x < b + .6 for x in G["batidas"]):
+            c = max(k0["a"] + .42, a + .5)
+            if k0["q"] == "p" and "?" in k0["txt"]: toque = "cutuca"; x1, x2 = 400, 850; cam = 'ordem: ["s", "p"], ...longe(1.24, 0.04, 595)'
+            elif k0["q"] == "s": toque = "tapinha"; x1 = 400; cam = 'ordem: ["p", "s"], ...longe(1.24, 0.04, 590)'
         p = linha(f"...em({x1}), ...{'cam, ...encarao, ...queixo, rot: -4' if i == 0 else 'cismao'}, {'...colherBaixa' if i == 0 and tem else mao}", kp); q = linha(f"...em({x2}), ...bobo", kq)
+        if toque:
+            # o gesto entra inteiro no lugar dele no tempo; as chaves que cairiam no meio saem
+            z = c + (.4 if toque == "cutuca" else .95); limpa = lambda ks, g: [k for k in ks if not c - .35 < k[0] < z] + [(c - .3, g)]
+            gp, gs = (f"...cutuca({f2(c)}), recolhe({f2(c + .32)})", f"...levaCutucada({f2(c)})") if toque == "cutuca" else (f"...levaTapinha({f2(c)})", f"...tapinha({f2(c)})")
+            p = linha(f"...em({x1}), ...cismao, {mao}", limpa(kp, gp)); q = linha(f"...em({x2}), ...bobo", limpa(kq, gs))
     if ergue: p = p[:-1] + f", ...levantaColher({f2(ergue)})]"
     # quando as duas chaves começam juntas, a primeira do trecho já entra pronta no corte
     SAI.append(f"  // {fala[:60]}\n  {{t: {f2(a)}, lugar: \"terreno\",{' ' + cam + ',' if cam else ''}\n    p: {p},\n    s: {q}}},")
@@ -86,7 +99,7 @@ fimTem = not G["joga"] or G["levanta"]
 SAI.append(f'  // fecho "dá like": o áudio entra com juntar_final.py\n  {{t: {f2(fim)}, lugar: "terreno", ordem: ["s", "p"], ...longe(1.2),\n    p: [{{t: 0, ...em(320), ...encara, ...cam, {"...cintL, ...colherBaixa" if fimTem else "...vazia, ...cintL, ...cintR"}}}, ...joinha({f2(fim + .42)})],\n    s: [{{t: 0, ...em(830), ...bobo}}]}},')
 corpo = "\n".join(SAI); usa = lambda nomes: [x for x in nomes if re.search(rf"\b{x}\b", corpo)]
 poses = usa("apaixonado arregala bobo bravo cam cismao debochao desespero longe encarao furia metido queixo cintL cintR cisma colherAlta colherBaixa contente deboche dir duvida em encara incredulo junta malandro maos medio nojo orgulho pasmo perto sabio susto vazia".split())
-gestos = [x for x in "apontaColher assusta cochicha cospe escarra jogaColher joinha levantaColher ouveSegredo reageCuspe seguraRiso".split() if f"...{x}(" in corpo]
+gestos = [x for x in "apontaColher assusta cutuca levaCutucada tapinha levaTapinha cochicha cospe escarra jogaColher joinha levantaColher ouveSegredo reageCuspe seguraRiso".split() if f"...{x}(" in corpo] + ["recolhe"] * ("recolhe(" in corpo)
 arr = lambda l: "[" + ", ".join(f2(x) for x in l) + "]"
 o = f'''import type {{Chave}} from "./motor";
 import type {{Clima}} from "./luz";
@@ -105,7 +118,7 @@ export const CUSPIDAS: ReturnType<typeof cuspida>[] = [{", ".join(f"cuspida({f2(
 export const JOGADA: ReturnType<typeof jogada> | null = {f"jogada({f2(G['joga'])}, 280, {{toques: {arr(TOQ)}{', chute: ' + f2(G['levanta']) if G['levanta'] else ''}}})" if G["joga"] else "null"};
 export const BALOES: {{de: number; ate: number; tipo: string; x: number; y: number; k?: number}}[] = [];
 export const LEG: [number, number, Quem, string, "grito"?][] = [
-''' + "\n".join(f'  [{f2(k["a"])}, {f2(k["b"])}, "{k["q"]}", {tq(k["txt"][0].upper() + k["txt"][1:])}],' + (" // CONFERIR" if k["novo"] or k["certeza"] < .12 else "") for k in F) + "\n];\nexport const EFEITOS: Efeito[] = [];\nexport const TOMADAS: Tomada[] = [\n" + corpo + "\n];\n"
+''' + "\n".join(f'  [{f2(k["a"])}, {f2(k["b"])}, "{k["q"]}", {tq(k["txt"][0].upper() + k["txt"][1:])}],' + (" // CONFERIR" if k["novo"] or k["certeza"] < .12 else "") for k in F) + "\n];\nexport const EFEITOS: Efeito[] = [];\n// gargalhadas: \"original\" = a risada já está no áudio; sem ela, risadas.py põe o som\nexport const RISADAS: [Quem, number, number, \"original\"?][] = [" + ", ".join(f'["p", {f2(a)}, {f2(b)}, "original"]' for a, b in G["riso"]) + "];\nexport const TOMADAS: Tomada[] = [\n" + corpo + "\n];\n"
 open(r, "w").write(o); open(f"{P}/analise/rascunho.ts", "w").write(o)
 if G["joga"] and not TOQ: print("AVISO: nenhuma queda de metal medida perto de joga; a colher crava no chão em vez de quicar")
 if not G["joga"] and Q: print(f"AVISO: há som de metal caindo em {[q[0] for q in Q]}; ver nos quadros e usar joga=")

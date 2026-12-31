@@ -1,0 +1,10 @@
+# As falas são do original; aqui só efeitos leves de desenho
+pano=lambda:junta((0,tom(170,80,.12,22),1),(0,fil(ru(.09),250,1500)*np.exp(-T(.09)*50),.9))
+p("susto",1.82,mola(),.18);p("susto",4.5,mola(),.14);p("abre os braços",6.28,vup(.22),.18)
+p("câmbio",9.55,junta((0,estalo(.05,4),.6),(.05,baque(),.5)),.24)
+for a in(11.75,23.2):p("lousa",a,pop(520),.26);p("giz",a+.12,giz(3,.09),.16)
+p("quinze",17.1,junta((0,pop(620),.6),(.08,notas((1047,1568),.07,.6),.6)),.24)
+p("bilhete",20.0,papel(),.28);p("carimbo",20.2,baque(),.3);p("bilhete",32.1,papel(),.26);p("carimbo",32.3,baque(),.28)
+p("susto",29.92,mola(),.18);p("susto",33.4,mola(),.18);p("silêncio",34.2,grilo(),.14)
+p("acusa",35.68,vup(.2),.2);p("susto",36.97,mola(),.2);p("morde a mão",37.66,junta((0,estalo(.06,4),.7),(0,pano(),.6)),.34)
+p("mão no ombro",38.87,pano(),.42);p("acusa",42.5,vup(.2),.18);p("recua",42.68,vup(.3),.22);p("piscada",46.55,tilim(3),.2)

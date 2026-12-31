@@ -44,7 +44,7 @@ const Cuspe = ({t}: {t: number}) => CUSPIDAS.map(({t: a, de, cai, ate}) => { con
     {w > 0 && <g transform={`translate(${cai[0]} ${cai[1]}) scale(${Math.min(1, w / 0.08)})`}><path d="M-50 2 Q-44 -14 -14 -11 Q12 -18 32 -9 Q56 -4 44 8 Q14 18 -18 13 Q-46 14 -50 2Z" fill="#D8F1FB" stroke={T} strokeWidth={5} /><path d="M-26 -1 Q-12 -6 2 -4" stroke="#fff" strokeWidth={5} strokeLinecap="round" fill="none" /></g>}
     {[[0, 1.5, 0], [0.03, 1.05, -34], [0.06, 1.2, 26], [0.09, 0.85, -12]].map(([at, q, dx]) => { const u = (d - at) / queda; return u < 0 || u > 1 ? null : <Gota key={at} x={de[0] + (cai[0] + dx - de[0]) * u} y={de[1] + (cai[1] - de[1]) * (0.35 * u + 0.65 * u * u)} q={q} a={-60 + u * 50} />; })}
     {w > 0 && w < 0.3 && [-2, -1, 1, 2].map((k) => <Gota key={k} x={cai[0] + k * 150 * w} y={cai[1] - 12 - 330 * w + 1300 * w * w} q={0.55} />)}
-    {some > 0 && <text transform={`translate(${590 + d * 20} ${800 - d * 40}) rotate(-10) scale(${e})`} opacity={some} textAnchor="middle" fontFamily="Sora" fontSize={86} fill="#fff" stroke={T} strokeWidth={22} strokeLinejoin="round" style={{paintOrder: "stroke"}}>PTU!</text>}
+    {some > 0 && <text transform={`translate(${de[0] + (cai[0] > de[0] ? 150 : -105) + d * 20} ${de[1] + 40 - d * 40}) rotate(-10) scale(${e})`} opacity={some} textAnchor="middle" fontFamily="Sora" fontSize={86} fill="#fff" stroke={T} strokeWidth={22} strokeLinejoin="round" style={{paintOrder: "stroke"}}>PTU!</text>}
   </g>; });
 const Quica = ({t}: {t: number}) => { const J = JOGADA; if (!J || t < J.solta || t >= J.pega) return null;
   const mx = (p: number, q: number, u: number) => p + (q - p) * u, n = J.toques.filter((k) => t >= k).length; let x = J.chao[0], y = J.chao[1], g = 457;

@@ -102,8 +102,8 @@ for c in C:
     elif metal and c["at"] > 20 and c["f"] > .1 and c["ag"] >= .8 and c["sim"] >= .3: (bat if c["at"] > 100 else talvez).append(c["t"])
 noq = lambda l: [b for b in l if not any(q[0] - .05 <= b <= q[-1] + .05 for q in quedas)]; 
 # toque com voz por cima: a assinatura da colher acha o que o corte acima perde; vai para a lista a conferir
-sys.dont_write_bytecode = True; from achar_colher import colher
-ca, cb, cc = colher(P); json.dump(dict(provavel=sorted(ca + cb), talvez=cc), open(f"{P}/analise/colher.json", "w"))
+sys.dont_write_bytecode = True; from achar_colher import colher, no_inicio
+ca, cb, cc = colher(P); json.dump(dict(provavel=sorted(ca + cb), talvez=cc, inicio=no_inicio(f"{P}/public/audio.wav")), open(f"{P}/analise/colher.json", "w"))
 talvez = sorted(talvez + [v for v in ca + cb if not any(abs(v - w) < .08 for w in bat + talvez)]); bat, talvez = noq(bat), noq(talvez)
 # 4. cuspida: estalo fraco até 4 s depois da escarrada; pode ser muda, por isso a folha de quadros
 cos = []
