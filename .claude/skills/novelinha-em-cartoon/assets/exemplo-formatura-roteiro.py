@@ -1,0 +1,37 @@
+# A formatura: parte 1, versão de 1 minuto (APROVADO em 31/12/2026). Novas: camisa, cheiro, alianca, souber, paleto, unico, moca, vendo, faz, medico, saquinho, pai
+F=[
+("vai","b",0.7,"Pai, o senhor não vai na minha formatura."),
+("ue","p",0.15,"Ué, filha... por quê?"),
+("doutor","b",0.05,"Todo pai lá é doutor!"),
+("porta","b",0.25,"Ninguém sabe que o meu é o pipoqueiro da porta."),
+("camisa","p",0.12,"Mas eu já até passei a camisa..."),
+("cheiro","b",0.7,"Pai, o senhor cheira a pipoca!"),
+("certo","p",0.12,"Tá certo..."),
+("finge","p",0.8,"O pai finge que não te conhece."),
+("conta","v",0.1,"Conta pra ela, meu filho."),
+("nao","p",1.05,"Conta não, mãe."),
+("cinco","v",0.08,"Cinco anos vendendo pipoca até de madrugada..."),
+("alianca","v",0.15,"Você vendeu até a sua aliança!"),
+("bolsa","v",0.3,"E ela acha que é bolsa!"),
+("souber","p",0.35,"Se ela souber, larga tudo pra me ajudar."),
+("paleto","v",0.12,"Filho, esse paletó é do seu casamento!"),
+("unico","p",0.3,"É o único que eu tenho, mãe."),
+("fora","p",0.08,"Eu fico lá fora."),
+("nome","p",0.7,"Só pra ouvir o nome dela."),
+("moca","a",0.2,"Moço, o senhor é pai de alguém?"),
+("vendo","p",0.7,"Não, moça... eu só vendo pipoca."),
+("cade","a",0.12,"Amiga, cadê seu pai?"),
+("europa","b",0.12,"Tá... na Europa."),
+("faz","a",0.12,"Que chique! E ele faz o quê?"),
+("medico","b",0.45,"Ele é... médico."),
+("bia","d",0.1,"Bia, a sua faculdade não foi bolsa."),
+("pagou","d",0.12,"Teve uma pessoa que pagou tudo."),
+("saquinho","d",0.35,"Vendendo pipoca, saquinho por saquinho."),
+("ali","d",2.7,"E ela tá ali, na porta."),
+("pai","b",0.6,"Pai... é o senhor?"),
+("entro","p",0.12,"Eu entro... ou vou embora?"),
+("parte","p",.3,"Comenta parte dois."),
+]
+INI=.1
+LIMITE=65
+VOZ=dict(p=("Orus",1.15),b=("Leda",1.2),v=("Gacrux",1.18),a=("Zephyr",1.2),d=("Kore",1.18))
