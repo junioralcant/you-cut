@@ -3,7 +3,7 @@ import {T} from "./Bocas";
 const L = {stroke: T, strokeWidth: 8, strokeLinejoin: "round" as const, strokeLinecap: "round" as const};
 // ELENCO: b = filha (Bia), v = avó, a = amiga, d = diretora; o pai é "p" (Boneco.tsx). Personagem nova = uma linha em DAMAS e a cor em COR.
 // h (cabelo): b1 liso longo, b2 cachos com argolas, b3 chanel com óculos, v1 coque com avental, v2 cachos curtos com óculos, outro valor = duas tranças. r (roupa): beca, v1 vestido florido, v2 casaco, v3 listrada
-export type Visual = {h: string; r: string; pele: string; som: string; cab: string; luz: string; sobr: string; pano: string; dobra: string; calca: string; pe: string; manga: number; longa?: boolean; idosa?: boolean; larga?: boolean; fina?: boolean};
+export type Visual = {h: string; r: string; pele: string; som: string; cab: string; luz: string; sobr: string; pano: string; dobra: string; calca: string; pe: string; manga: number; longa?: boolean; idosa?: boolean; larga?: boolean; fina?: boolean; tenis?: string; pantufa?: boolean; furado?: boolean}; // tenis = cor da sola e do cadarço; furado = tênis rasgado (buraco, dedo e faixa num pé, fita e sola abrindo no outro)
 const beca = {pano: "#2B4FA8", dobra: "#1D3880", calca: "#2A2A38", pe: "#2A2A38", manga: 1, longa: true};
 const DAMAS = {
   b: {h: "b2", r: "beca", pele: "#D9A277", som: "#B47E55", cab: "#4A2618", luz: "#8A5030", sobr: "#3A1C12", ...beca},

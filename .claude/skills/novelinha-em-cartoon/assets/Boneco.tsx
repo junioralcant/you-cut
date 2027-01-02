@@ -3,6 +3,7 @@ import {BocaSvg, T, type Boca} from "./Bocas";
 import type {Mao, Pose} from "./motor";
 import {BocaFala} from "./BocaFala";
 import type {Forma} from "./atuacao";
+import {corrida} from "./corrida";
 import {Avental as AventalAvo, Brinco, CabeloFrente, CabeloTras, CORPO, Decote, ROSTO, Rosto, Roupa, Saia, VIS, type Dama} from "./Elenco";
 const L = {stroke: T, strokeWidth: 8, strokeLinejoin: "round" as const, strokeLinecap: "round" as const};
 import {AventalMao, AventalPai, Paleto, Recibo, Saco} from "./pecas";
@@ -21,8 +22,8 @@ const cotovelo = (o: [number, number], m: [number, number], lado: number): [numb
   const nota = (c: [number, number]) => -lado * c[0] + c[1] * 1.1;
   return nota(op[0]) > nota(op[1]) ? op[0] : op[1];
 };
-const Braco = ({q, o, m, lado, mao, ang, colher, obj, traje}: {traje?: Pose["traje"]; obj: Pose["obj"]; q: Quem; o: [number, number]; m: [number, number]; lado: number; mao: Mao; ang: number; colher: boolean}) => {
-  const c = cotovelo(o, m, lado), p = `M${o} L${c} L${m}`, pele = PELE[q];
+const Braco = ({cot, q, o, m, lado, mao, ang, colher, obj, traje}: {cot?: [number, number]; traje?: Pose["traje"]; obj: Pose["obj"]; q: Quem; o: [number, number]; m: [number, number]; lado: number; mao: Mao; ang: number; colher: boolean}) => {
+  const c = cot ?? cotovelo(o, m, lado), p = `M${o} L${c} L${m}`, pele = PELE[q];
   const pal = traje === "paleto", PU = pal ? 74 : 26, k = Math.hypot(m[0] - c[0], m[1] - c[1]), cu: [number, number] = [m[0] - ((m[0] - c[0]) / k) * PU, m[1] - ((m[1] - c[1]) / k) * PU], vi = q === "p" ? null : VIS[q], mg = vi?.manga ?? 1, sl: [number, number] = [o[0] + (c[0] - o[0]) * mg, o[1] + (c[1] - o[1]) * mg], g = q === "p" || vi?.longa ? `M${o} L${c} L${cu}` : `M${o} L${sl}`;
   const ds: [number, number][] = {aberta: [[-66, 46], [-22, 62], [4, 66], [30, 60]], apontar: [[2, 76], [-60, 32]], dois: [[-14, 72], [16, 72]], punho: [], joinha: [], mordida: [], pinca: []}[mao] as [number, number][];
   const faixas: [string, number][] = pal ? [["#7A5236", 74], ["#8E6243", 40]] : q === "p" ? [["#2257D6", 74], ["#D9E2F7", 48], ["#2257D6", 34], [CAB, 14]] : [[vi!.pano, 60]];
@@ -80,7 +81,13 @@ export const Boneco = ({q, p, boca, t, en, forma, sy}: {q: Quem; p: Pose & {cy?:
   const c = Math.sin(t * 22), ow = ped ? 122 : 98, oL: [number, number] = [-ow, 78 - p.om], oR: [number, number] = [ow, 78 - p.om];
   const calca = ped ? "#4F7BA8" : VIS[q as Dama].calca, fina = !ped && VIS[q as Dama].fina ? 46 : 0;
   const perna = (d: string, k: string) => <g key={k} fill="none" strokeLinejoin="round" strokeLinecap="round"><path d={d} stroke={T} strokeWidth={112 - fina} /><path d={d} stroke={calca} strokeWidth={95 - fina} /></g>;
-  const pe = (x: number, y: number, k: string) => <path key={k} transform={`translate(${x} ${y})`} d="M-44 -26 H40 Q60 20 44 28 H-66 Q-80 0 -44 -26Z" fill={ped ? (p.traje === "paleto" ? "#5A3A26" : "#4A4456") : VIS[q as Dama].pe} {...L} />;
+  const pe = (x: number, y: number, k: string) => <g key={k} transform={`translate(${x + (!ped && VIS[q as Dama].furado && p.pernas === "pe" ? (k === "d" ? 14 : -8) : 0)} ${y})${!ped && VIS[q as Dama].furado ? ` translate(0 28) scale(${k === "d" && p.pernas === "pe" ? -1.28 : 1.28} 1.28) translate(0 -28)` : ""}`}><path d="M-44 -26 H40 Q60 20 44 28 H-66 Q-80 0 -44 -26Z" fill={ped ? (p.traje === "paleto" ? "#5A3A26" : "#4A4456") : VIS[q as Dama].pe} {...L} />{!ped && VIS[q as Dama].pantufa && <>{[-26, 2].map((a) => <path key={a} transform={`translate(${a + 22} -24) rotate(${a < 0 ? -14 : 12})`} d="M-10 0 Q-18 -46 0 -56 Q18 -46 10 0Z" fill="#FF9CC8" {...L} strokeWidth={6} />)}<circle cx={34} cy={-4} r={5} fill={T} /><circle cx={54} cy={6} r={9} fill="#fff" {...L} strokeWidth={5} /></>}{!ped && VIS[q as Dama].tenis && <><path d="M-72 12 Q0 20 52 10" fill="none" stroke={VIS[q as Dama].tenis} strokeWidth={13} /><path d="M-6 -20 l10 14 M12 -20 l10 14" stroke={VIS[q as Dama].tenis} strokeWidth={7} strokeLinecap="round" /></>}{!ped && VIS[q as Dama].furado && (k === "d" ? <>
+    <path d="M-20 -62 H48 L46 -24 H-22Z" fill="#FFF3DC" {...L} strokeWidth={6} /><path d="M-20 -40 L48 -50" stroke="#CDBFA6" strokeWidth={5} /><circle cx={2} cy={-36} r={6} fill="#E0605A" />
+    <path d="M-78 10 L-74 -14 L-58 -24 L-48 -12 L-34 -20 L-26 -4 L-34 12Z" fill="#3A1F22" {...L} strokeWidth={6} /><path d="M-80 12 Q-90 -12 -66 -14 Q-44 -14 -46 12Z" fill={VIS[q as Dama].pele} {...L} strokeWidth={6} /><path d="M-76 -2 q6 -8 14 -4" fill="none" stroke="#FFE3D0" strokeWidth={6} strokeLinecap="round" /></> : <>
+    <path d="M-40 -26 L-18 -28 L-10 20 L-34 20Z" fill="#C9CCD8" {...L} strokeWidth={5} /><path d="M-78 14 L-48 24 L-82 36Z" fill="#3A1F22" {...L} strokeWidth={5} /></>)}</g>;
+  const lc = p.dir < 0 ? -1 : 1, cr = p.pernas === "corre" ? corrida(t, q, lc) : null;
+  if (cr) p = {...p, ag: p.ag + cr.dy, tronco: p.tronco + lc * 9 + cr.gira, rot: p.rot - lc * 5};
+  const braco = (b: {o: [number, number]; c: [number, number]; w: [number, number]}) => <Braco traje={p.traje} obj={p.obj} q={q} o={b.o} m={b.w} cot={b.c} lado={1} mao="punho" ang={0} colher={false} />;
   const bL = <Braco traje={p.traje} obj={p.obj} q={q} o={oL} m={p.coca ? [p.l[0] + Math.sin(t * 34) * 16, p.l[1] + Math.cos(t * 34) * 5] : p.l} lado={1} mao={p.ml} ang={p.al} colher={p.colher === "l"} />, bR = <Braco traje={p.traje} obj={p.obj} q={q} o={oR} m={p.r} lado={-1} mao={p.mr} ang={p.ar} colher={p.colher === "r"} />;
   return <g transform={`translate(${p.x + tr} ${p.y}) scale(${p.s}) rotate(${p.giro})`}>
     {p.colher === "chao" && <g transform="translate(-330 800) rotate(-118)"><Colher /></g>}
@@ -90,12 +97,14 @@ export const Boneco = ({q, p, boca, t, en, forma, sy}: {q: Quem; p: Pose & {cy?:
     {p.pernas === "pe" && <>{[-1, 1].map((k) => perna(`M${k * 74 + p.qx} ${500 + p.ag} L${k * 74 + p.qx * 0.5 + k * Math.max(0, p.ag) * 1.5} ${700 + p.ag * 0.5} L${k * 74} 900`, `j${k}`))}{pe(-74, 950, "c")}{pe(80, 950, "d")}</>}
     {p.pernas === "livre" && p.pj && [0, 1].map((k) => { const h: [number, number] = [k ? 62 : -62, 485], j = p.pj![k * 2], f = p.pj![k * 2 + 1], a = (Math.atan2(f[1] - j[1], f[0] - j[0]) * 180) / Math.PI - 90; return <g key={k}>{perna(`M${h} L${j} L${f}`, "a")}<g transform={`translate(${f}) rotate(${a})`}>{pe(0, 46, "b")}</g></g>; })}
     {p.pernas === "joelho" && <>{perna("M-74 490 L-138 745", "a")}{perna("M74 490 L138 745", "b")}</>}
-    {p.pernas === "corre" && <>{perna(`M-60 490 L${-70 - c * 30} ${700 - Math.max(0, c) * 90} L${-70 + c * 20} ${900 - Math.max(0, c) * 260}`, "a")}{perna(`M60 490 L${70 - c * 30} ${700 + Math.min(0, c) * 90} L${70 + c * 20} ${900 + Math.min(0, c) * 260}`, "b")}</>}
+    {cr && <><ellipse cy={976} rx={215 - cr.voo * 1.5} ry={24 - cr.voo * 0.16} fill="#000" opacity={0.2 - cr.voo * 0.0016} />
+      {[0, 1, 2].map((i) => { const u = cr.poeira * 2 + i * 0.16; return u < 1 && <circle key={i} cx={-lc * (150 + u * 190 + i * 46)} cy={958 - u * 40 - i * 12} r={(16 + i * 7) * (1 - u) + 5} fill="#E9E4F2" opacity={(1 - u) * 0.5} />; })}
+      {([cr.longe, cr.perto] as const).map((l, i) => <g key={i} transform={`translate(0 ${cr.dy})`} style={i ? undefined : {filter: "brightness(.8)"}}>{perna(`M${l.h} L${l.j} L${l.p}`, "a")}<g transform={`translate(${l.p}) scale(${lc === 1 ? -1 : 1} 1) rotate(${-l.pe})`}><g transform={!ped && VIS[q as Dama].pantufa ? "scale(-1 1)" : undefined}>{pe(-14, 44, i ? "d" : "b")}</g></g></g>)}</>}
     {p.pernas === "chute" && <>{perna("M-50 490 L-70 700 V900", "a")}{pe(-70, 950, "c")}{perna("M50 480 L250 400 L455 450", "b")}<g transform="translate(500 462) rotate(-78)">{pe(0, 0, "d")}</g></>}
     {!ped && <Saia q={q as Dama} qx={p.qx} ag={p.ag} />}
     <g transform={`translate(${p.qx} ${p.ag + resp}) rotate(${p.tronco} 0 480)`}>
       {!ped && !p.costas && <g transform={`translate(0 ${-en * 7 + (p.cy ?? 0) + p.om * 0.35}) rotate(${p.rot}) scale(${1 - p.est * 0.5} ${1 + p.est}) translate(0 -190)`}><CabeloTras q={q as Dama} d={p.dir * 52} t={t} /></g>}
-      {p.costas && <>{bL}{bR}</>}
+      {p.costas && <>{bL}{bR}</>}{cr && <g style={{filter: "brightness(.82)"}}>{braco(cr.bLonge)}</g>}
       <path d="M0 -40 V60" stroke={T} strokeWidth={ped ? 104 : 88} /><path d="M0 -40 V60" stroke={SOM[q]} strokeWidth={ped ? 88 : 72} />
       <clipPath id={id}><path d={corpo} transform={`scale(${w} 1)`} /></clipPath>
       <g clipPath={`url(#${id})`}>
@@ -107,10 +116,10 @@ export const Boneco = ({q, p, boca, t, en, forma, sy}: {q: Quem; p: Pose & {cy?:
       <path d={corpo} transform={`scale(${w} 1)`} fill="none" {...L} strokeWidth={9} />
       {!p.costas && !ped && <><Decote q={q as Dama} /><AventalAvo q={q as Dama} /></>}{!p.costas && ped && <><path d="M-52 34 L0 116 L52 34 Q0 62 -52 34Z" fill={PELE[q]} {...L} strokeWidth={6} /><path d="M-54 14 L-96 50 L-42 108 L0 112Z M54 14 L96 50 L42 108 L0 112Z" fill="#A9C1F2" {...L} strokeWidth={7} /></>}
       {ped && p.traje === "avental" && <AventalPai />}{ped && p.traje === "paleto" && <><g clipPath={`url(#${id})`}><Paleto /></g><path d={corpo} fill="none" {...L} strokeWidth={9} /></>}{ped && p.traje === "camisa" && <g transform="translate(-96 520)"><rect x={-28} y={-24} width={56} height={56} rx={13} fill="#FFD21F" {...L} /><circle r={12} cy={4} fill={T} /></g>}
-      {!p.costas && !p.lf && <>{bL}{bR}</>}
+      {cr ? braco(cr.bPerto) : !p.costas && !p.lf && <>{bL}{bR}</>}
       <g transform={`translate(0 ${-en * 7 + (p.cy ?? 0) + p.om * 0.35}) scale(${1 - en * 0.012} ${1 + en * 0.03})`}><Cabeca q={q} p={p} boca={boca} t={t} forma={forma} sy={sy} /></g>
       {p.gogo && [-1, 1].map((k) => [0, 1].map((n) => <path key={`${k}${n}`} transform={`translate(${k * (92 + n * 34)} ${14 + Math.sin(t * 50 + n) * 4}) scale(${k} 1)`} d="M0 -34 l16 14 l-16 14 l16 14 l-16 14" fill="none" stroke="#fff" strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" style={{paintOrder: "stroke"}} />))}
-      {!p.costas && p.lf && <>{bL}{bR}</>}
+      {!p.costas && p.lf && !cr && <>{bL}{bR}</>}
       {boca === "morde" && !p.costas && <g transform={`rotate(${p.rot}) translate(${p.dir * 52 * 1.05 + p.bx} -68) rotate(${p.br}) scale(0.84)`}><path d="M-52 -33 Q0 -47 52 -33 L47 -4 Q36 6 24 -5 Q12 6 0 -6 Q-12 6 -24 -5 Q-36 6 -47 -4Z" fill="#fff" {...L} strokeWidth={6} /><path d="M-24 -36 V-6 M0 -39 V-7 M24 -36 V-6" stroke={T} strokeWidth={4} /></g>}
       {p.coca && <g transform={`rotate(${p.rot}) translate(${p.dir * 73} -150)`} stroke="#fff" strokeWidth={9} strokeLinecap="round" fill="none">{[-1, 1].map((k) => <path key={k} transform={`translate(${k * (112 + Math.sin(t * 34) * 7)} -8) scale(${k} 1)`} d="M0 -24 q14 10 0 22 q14 10 0 22" />)}</g>}
       {p.pos !== undefined && p.pos < 0.3 && <g transform="translate(96 206)" opacity={1 - p.pos / 0.3} stroke={T} strokeLinecap="round">{[-100, -55, -10, 35, 170, 215].map((g) => <g key={g} transform={`rotate(${g})`}><path d={`M${50 + p.pos! * 180} 0 h42`} strokeWidth={20} /><path d={`M${50 + p.pos! * 180} 0 h42`} stroke="#FFE14D" strokeWidth={10} /></g>)}</g>}

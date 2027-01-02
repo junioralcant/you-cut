@@ -12,4 +12,5 @@ export type Lugar = "sala" | "rua" | "festa" | "palco" | "plateia" | "porta" | "
 export type Cam = [number, number, number]; // x e y do centro, zoom
 export type Ator = {q: Quem; k: Chave[]; blur?: number};
 // carro = carrinho de pipoca em cena; abre = segundo em que a porta abre; derrama = [segundo, x, y] do saquinho que cai
-export type Tomada = {t: number; lugar: Lugar; at: Ator[]; cam: Cam; ate: Cam; blur?: number; luz?: "dia" | "noite" | "tarde"; lado?: 1 | -1; carro?: boolean; abre?: number; derrama?: [number, number, number]};
+// segue = [ator, distância]: a câmera corre junto com ele no eixo x
+export type Tomada = {t: number; lugar: Lugar; at: Ator[]; cam: Cam; ate: Cam; segue?: [Quem, number]; blur?: number; luz?: "dia" | "noite" | "tarde"; lado?: 1 | -1; carro?: boolean; abre?: number; derrama?: [number, number, number]};

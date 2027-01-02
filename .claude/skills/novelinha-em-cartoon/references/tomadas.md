@@ -40,10 +40,27 @@ Lugares: `sala`, `rua` (faculdade), `festa` (rua enfeitada), `palco`, `plateia`,
 
 - Montadores: `P(x, {...})` pai, `B` Bia, `A` amiga, `V` avó, `Dd` diretora. `B` e `A` já põem o capelo (`beca`); sem formatura, passar `cap: 9999` (esconde) e trocar a roupa no elenco.
 - Caras: `dura`, `desdem`, `vergonha`, `engole`, `triste`, `dor`, `firme`, `seria`, `surpresa`, `choque`. Não usar as de `poses.ts` com boca `sorriso`, `riso` ou `meio`.
-- Rosto e corpo: `dirt`, `esqd`, `frente` (para onde olha), `baixo` (cabeça baixa), `quieto`, `junta`, `cruzado` (mãos), `rot`, `tronco`. `gloss` de 0.5 a 1 = olho molhado e lágrima.
+- Rosto e corpo: `dirt`, `esqd` (para onde olha; nunca para a câmera: `frente` virou igual a `dirt`; em `choque`, a pupila é pequena, somar `ox: -1.1` ou `1.1`), `baixo` (cabeça baixa), `quieto`, `junta`, `cruzado` (mãos), `rot`, `tronco`. `gloss` de 0.5 a 1 = olho molhado e lágrima.
 - Mãos: `l` e `r` = posição, `ml` e `mr` = `aberta`, `punho`, `apontar`. Objeto: `colher: "r"` com `obj: "saco" | "recibo" | "avental"`. Aqui `colher` é só o nome da mão que segura; sem `obj`, apareceria a colher de pedreiro.
 - Pai: `traje: "camisa" | "avental" | "paleto"`. Outra profissão: peça nova em `pecas.tsx` e o caso em `Boneco.tsx`, como `AventalPai`.
 - Quem ouve reage uma vez, na palavra que dói. Não balançar o tempo todo.
+
+## Corrida (`src/corrida.ts`)
+
+Aprovada em 02/01/2027 (`references/corrida-aprovada.jpg`). Quem persegue, foge ou chega com notícia urgente corre; não usar `anda` nesses casos.
+
+- Ordem na tomada: `{...grito, ...dirt, ...CORRENDO}` → `{t, d: 1, x: destino}` → `{t: chegada, d: 0.01, ...FREIA}` → `{t: chegada + 0.16, d: 0.14, ...PAROU}`. `dirt` ou `esqd` diz para que lado corre. Não parar de corrida direto para a pose de pé.
+- Velocidade: cerca de 900 a 1000 unidades de `x` por segundo com escala 0.6. Menos que isso, o pé patina.
+- Perseguição: `segue: ["d", 255]` faz a câmera correr junto com o ator; zoom de 1.06 a 1.16 e uns 500 de distância entre os dois, para ninguém ser cortado na borda.
+- Quem entra correndo e já falando começa perto da borda (`x` de -40 a -20), para aparecer na primeira palavra.
+- `ESTILO`: uma linha por letra. Corredora levanta o joelho (`alto: 1`), quem não corre nunca 0.84, chinelo ou saia 0.55 a 0.66.
+- Som: um passo por pisada, ver `som.md`.
+
+## Detalhe que conta a história
+
+Objeto ou roupa que é pista (tênis rasgado, remendo, mancha) fica no boneco o tempo todo, igual ao do close, inclusive nas lembranças. O usuário quer vê-lo **onde aquela parte do corpo já aparece**: não mudar câmera, zoom nem enquadramento para mostrá-lo (02/01/2027).
+
+Tênis: `tenis: "#fff"` (sola e cadarço) e `furado: true` no elenco. Um pé tem buraco, dedo e faixa; o outro, fita e sola abrindo. Ele já sai um pouco maior para ser lido no celular. `pantufa: true` = pantufa de coelho. Detalhe novo: desenhar em `pe` ou na roupa em `Boneco.tsx` e conferir o tamanho num quadro de corpo inteiro.
 
 ## Elenco (`src/Elenco.tsx`)
 
@@ -56,5 +73,6 @@ Lugares: `sala`, `rua` (faculdade), `festa` (rua enfeitada), `palco`, `plateia`,
 3. Nenhuma língua, nenhum sorriso.
 4. Mãos e objetos não cobrem boca nem olhos; cotovelo natural; mão do pai solta ao lado do corpo, não na cintura, quando está triste.
 5. Nenhuma beirada do cenário aparecendo; cabeça livre de letreiro e legenda.
-6. Objeto do segredo legível em meio segundo.
-7. Cartela entre y 270 e y 600, sem cobrir o rosto.
+6. Corrida: nenhum quadro com braço ou perna fora do lugar na freada; ver quadro a quadro (1/30 s) em volta da chegada.
+7. Objeto do segredo legível em meio segundo.
+8. Cartela entre y 270 e y 600, sem cobrir o rosto.

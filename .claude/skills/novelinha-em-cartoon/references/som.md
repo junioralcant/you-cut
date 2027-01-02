@@ -5,6 +5,7 @@
 - Tempo: `ini("fala")`, `fim("fala")`, `em("fala", "palavra")`. Nunca segundo escrito à mão: assim a trilha acompanha qualquer mudança de ritmo.
 - Notas: `n(t, dur, nota, força, inst)`, `ac` acorde, `mel` melodia, `pic` base leve. Copiar `arp` (piano) do modelo. Instrumentos: `PN` (= 0, definido no modelo) piano, `SL` cordas, `VC` violoncelo, `TR` cordas tremidas, `CO` coro, `OB` oboé, `HA` harpa, `TI` tímpano, `CB` contrabaixo.
 - Efeitos: `poe("nome", t, som, volume, lado)`. Sons: `imp(d)` batida, `passo`, `folhas` (no modelo), `som_metal(f,d,q)`, `pal(d)` estalo, `vup(d,grave,agudo)` passagem, `vivas(d)` gente, `palmas(d)`, `ding(f)`, `grilo()`, `pop()`, `bp(nz(d),grave,agudo)` ruído (tecido, papel).
+- Corrida: `[passo(x, .1, .5) for x in pisa(inicio, chegada, ritmo, ini)]; freada(chegada, .05, .5)`, com `ritmo` e `ini` do `ESTILO` de quem corre (`src/corrida.ts`). O som cai no instante em que o pé toca o chão. `passo` vem do modelo.
 
 | Momento | Música |
 | --- | --- |

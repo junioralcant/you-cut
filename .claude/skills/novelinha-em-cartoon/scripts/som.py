@@ -79,6 +79,8 @@ def var(a,b,d,q=4,h=.3):f=a*(b/a)**(T(d)/d);p=2*np.pi*np.cumsum(f)/S;return (np.
 def imp(d=1.):q=T(d);return np.sin(2*np.pi*np.cumsum(38+60*np.exp(-q*14))/S)*np.exp(-q*5)+.3*bp(nz(d),80,900)*np.exp(-q*25)
 def mu(f=150,d=.9):q=T(d);g=f*(1+.25*np.sin(np.pi*q/d))*(1+.012*np.sin(2*np.pi*6*q));s=sum(np.sin(2*np.pi*np.cumsum(g*h)/S)/h**.8 for h in range(1,14));return bp(s,180,1500)*np.sin(np.pi*q/d)**.5
 def agua(d=.35):q=T(d);return bp(nz(d),500,5000)*np.exp(-q*11)+.6*var(300,1100,d,9)
+def pisa(a,b,ritmo,ini0):return [x for x in ((.5*k-ini0)/ritmo for k in range(int(2*b*ritmo+2*ini0)+2)) if a<=x<b] # instantes em que o pé toca o chão; ritmo e ini0 iguais aos de ESTILO em src/corrida.ts
+def freada(t,g=.05,p=.5):poe("freada",t,bp(nz(.24),900,4200)*np.linspace(1,0,len(T(.24)))**1.5,g,p)
 def pal(d=.09):return bp(nz(d),700,3200)*np.exp(-T(d)*50)
 def grilo():return sum(np.pad(np.sin(2*np.pi*4300*T(.045))*np.hanning(int(.045*S)),(int(k*.07*S),int((2-k)*.07*S))) for k in range(3))
 def vivas(d):

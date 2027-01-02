@@ -19,7 +19,8 @@ for q,(v,r) in V.items():
 P=[f[2] for f in F[:-1]];T=sum(len(f[3]) for f in F)/18.4+sum(P)+R.INI+1
 for f in F[:-1]:
     if f[2]>2.8:erro(f"{f[0]}: pausa de {f[2]} s; o maior suspense é 2.8")
-if sum(p>1.2 for p in P)>1:erro("mais de uma pausa acima de 1.2 s; só um suspense por episódio")
+CORT=getattr(R,"CORTADAS",())  # pausas preenchidas com cartão digitado ou closes de reação (cortes de até 1 s)
+if sum(f[2]>1.2 and f[0] not in CORT for f in F)>1:erro("mais de uma pausa acima de 1.2 s; só um suspense por episódio (pausa com cortes dentro: pôr o id em CORTADAS)")
 if P and sum(p<=.3 for p in P)<len(P)*.55:erro("pausas demais: mais da metade das falas deve emendar com 0.05 a 0.3 s")
 if R.INI>.15:erro("INI: a primeira fala entra até 0.15 s")
 if len(F[0][3].split())>10 or F[0][3].lower().startswith(("oi","olá","era uma vez")):aviso("primeira fala não abre no conflito")

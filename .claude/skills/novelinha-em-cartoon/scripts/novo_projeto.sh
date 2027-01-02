@@ -1,6 +1,6 @@
 #!/bin/bash
 # Cria o projeto do episódio. Uso: bash novo_projeto.sh <tema-em-slug> [projeto-anterior]  -> output/cartoon/novelinha-<tema>-<AAAA-MM-DD>
-# Com o projeto anterior (parte 2 em diante) herda elenco, cenários e peças dele; ritmo, bocas e motor vêm sempre da skill.
+# Com o projeto anterior (parte 2 em diante) herda elenco, cenários e peças dele; ritmo, bocas e atuação vêm sempre da skill.
 set -euo pipefail
 [ $# -ge 1 ] && [ $# -le 2 ] && [[ "$1" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "ERRO: uso: novo_projeto.sh <tema-em-slug> [projeto-anterior]" >&2; exit 1; }
 A="$(cd "$(dirname "$0")/../assets" && pwd)"; R="$(cd "$A/../../../.." && pwd)"; P="$R/output/cartoon/novelinha-$1-$(date +%F)"; V="${2:-}"
@@ -9,7 +9,8 @@ A="$(cd "$(dirname "$0")/../assets" && pwd)"; R="$(cd "$A/../../../.." && pwd)";
 mkdir -p "$P"/{src,public,out,voz}
 for f in "$A"/*.ts "$A"/*.tsx; do case "$(basename "$f")" in exemplo-*|remotion.config.ts) ;; *) cp "$f" "$P/src/";; esac; done
 cp "$A"/{package.json,tsconfig.json,remotion.config.ts,roteiro.py,trilha.py} "$P/"
-[ -z "$V" ] || cp "$V"/src/{Elenco,Boneco,Cenarios,pecas,Filme}.tsx "$V"/src/{caras,tipos}.ts "$P/src/"
+[ -z "$V" ] || { cp "$V"/src/{Elenco,Boneco,Cenarios,pecas,Filme}.tsx "$V"/src/{caras,tipos,motor}.ts "$P/src/"; [ ! -f "$V/src/corrida.ts" ] || cp "$V/src/corrida.ts" "$P/src/"
+  for f in "$V"/src/*.ts "$V"/src/*.tsx; do b="$(basename "$f")"; case "$b" in Folha*|fontes.ts) ;; *) [ -e "$P/src/$b" ] || cp "$f" "$P/src/";; esac; done; } # cenários e peças extras que a história criou
 python3 -I - "$A/Sora-ExtraBold.ttf" "$P/src/fontes.ts" <<'PYE'
 import base64,sys
 b=base64.b64encode(open(sys.argv[1],"rb").read()).decode()

@@ -12,7 +12,7 @@ Resultado: MP4 1080x1920, 30 fps, cerca de 60 s, no estilo e no ritmo de `refere
 ## Regras do usuário
 
 1. **Rápido.** 52 s foi "muito lento" e 40 s ainda pediu "mais rápido um pouco"; o ritmo aprovado é o da versão de 35 s. Começar já nele: vozes de 1.15 a 1.20, 0.05 a 0.3 s entre falas da mesma conversa, tomadas de 1,4 s em média, um só suspense de até 2.8 s. Para encurtar, cortar fala ou cena que não conta nada novo; não acelerar mais a voz.
-2. **Cerca de 1 minuto** (55 a 65 s): 35 s ficou "muito curto". O tempo a mais vem de mais história (cerca de 30 falas e 40 tomadas), nunca de pausa ou voz lenta.
+2. **Mais de 1 minuto** (62 a 75 s, nunca menos de 60; pôr `LIMITE=78` em `roteiro.py`): 35 s ficou "muito curto" e em 02/01/2027 o usuário repetiu que "tem que ter mais de um minuto". História grande vira partes, uma entregue de cada vez. O tempo a mais vem de mais história (cerca de 30 falas e 40 tomadas), nunca de pausa ou voz lenta.
 3. **Sem língua.** Nenhuma boca mostra língua, nem falando, nem no susto, nem no beiço triste. As bocas da skill já são assim; não trazer `Bocas.tsx` de outro projeto.
 4. **2D**, no nosso motor. Sem vídeo nem imagem gerados por IA.
 5. **O pai é o boneco de sempre, mas não é pedreiro**: sem colher, sem obra e sem a palavra "pedreiro". Em cada história ele tem outra profissão.
@@ -20,10 +20,13 @@ Resultado: MP4 1080x1920, 30 fps, cerca de 60 s, no estilo e no ritmo de `refere
 7. Cena triste: ninguém sorri, nem figurante nem foto. Lágrima só nos momentos fortes.
 8. A boca só mexe em quem fala; quem ouve reage com o rosto, de boca fechada. E em quem fala ela **mexe a cada sílaba**: voz saindo com a boca parada, aberta ou fechada, é defeito (três reclamações em 31/12/2026).
 9. A primeira fala é o conflito e entra até 0,15 s, com os dois em tela. Sem apresentação.
-10. Luz de um lado só, suave. Arroba pintado no cenário. Textos entre y 270 e y 1540.
+10. Luz de um lado só, suave. @anima.nos em todo cenário e enquadramento, mas discreto: pequeno, tom sobre tom, sem placa nem faixa chamativa. Legenda como na BAND: frase inteira, sem caixa, cor de quem fala e contorno preto; nunca palavra por palavra (02/01/2027). Textos entre y 270 e y 1540.
 11. Termina em aberto, com o personagem perguntando e pedindo "Comenta parte dois", mais a cartela "PARTE 2?". Sem a vinheta "dá like", que quebra o clima.
 12. Aqui os closes fazem parte do formato, ao contrário dos vídeos do pedreiro.
-13. Mostrar e aprovar o roteiro antes de gerar voz. Personagem novo: mandar folha com 3 opções para escolher.
+13. **Ninguém olha para a câmera** (31/12/2026), nem no close, nem falando com a plateia, nem no "Comenta parte...". Cada um olha para quem fala, para a plateia ao lado ou para o objeto. `conferir_tomadas.mjs` barra.
+14. **Correr é correr** (02/01/2027): passada completa, corpo inclinado, câmera junto, freada e som no pé. Ver "Corrida" em `tomadas.md`.
+15. Detalhe que é pista (tênis rasgado) fica à mostra o tempo todo no boneco, sem mudar câmera nem zoom por causa dele.
+16. Mostrar e aprovar o roteiro antes de gerar voz. Personagem novo: mandar folha com 3 opções para escolher.
 
 ## Procedimento
 
@@ -31,7 +34,7 @@ Resultado: MP4 1080x1920, 30 fps, cerca de 60 s, no estilo e no ritmo de `refere
 
 1. Rodar `bash .claude/skills/video-ciencia-curiosidade/scripts/preparar_ambiente.sh` (o ambiente é o mesmo). Com menos de 2 GB em `LIVRE`, avisar o usuário.
 2. Ler `<skill>/references/roteiro.md`. Em continuação, ler também o roteiro da parte anterior (parte 1 de "A formatura": `<skill>/assets/exemplo-formatura-roteiro.py`).
-3. Rodar `bash <skill>/scripts/novo_projeto.sh <tema-em-slug> [projeto-anterior]`. O segundo argumento herda elenco e cenários de um projeto feito com esta skill. Para a parte 2 de "A formatura", omitir: o elenco dela já é o padrão.
+3. Rodar `bash <skill>/scripts/novo_projeto.sh <tema-em-slug> [projeto-anterior]`. O segundo argumento herda elenco, cenários, corrida e peças extras de um projeto feito com esta skill. Para a parte 2 de "A formatura", omitir: o elenco dela já é o padrão.
 4. Escrever `<P>/roteiro.py`, rodar `python3 <skill>/scripts/conferir_roteiro.py <P>`, corrigir cada `ERRO` e ler cada `AVISO`.
 5. Mostrar ao usuário as falas com uma linha de imagem cada, a duração estimada e os personagens novos. Esperar o "ok".
 
@@ -73,6 +76,7 @@ Resultado: MP4 1080x1920, 30 fps, cerca de 60 s, no estilo e no ritmo de `refere
 - **`palavra "X" não existe na fala "Y"`**: usar a palavra minúscula, sem acento nem pontuação, como em `src/falas.json`.
 - **`TRAVADA`, `PARADA` ou `FECHADA`** (`conferir_boca.py`, de animar-video-em-cartoon): naquele segundo a voz sai e a boca não mexe. Repetir `vozes.py`; se continuar, reescrever a fala. Só depois de ver o quadro e estar certo: `python3 .claude/skills/animar-video-em-cartoon/scripts/conferir_boca.py <P> vistos=<segundos>`.
 - **`src/voz.json` não existe** (projeto anterior a 31/12/2026 com o motor novo): repetir `vozes.py`; fala pronta não é cobrada de novo.
+- **`olha para a câmera de X a Y s`**: pôr `...dirt` ou `...esqd` (lado de quem a pessoa olha) ou olhar baixo (`oy` de 0.6 para cima). Virada de um lado para o outro em até 0.2 s passa.
 - **`passa de 65 s`**: cortar texto. `LIMITE=<s>` em `roteiro.py` só se o usuário pedir episódio mais longo.
 - **`começa sem <q> em cena`**: a tomada daquele segundo não tem quem fala; mostrar a pessoa no início da fala e só depois cortar para a reação.
 - **`instrumentos demais ao mesmo tempo`**: tirar um instrumento do trecho.
