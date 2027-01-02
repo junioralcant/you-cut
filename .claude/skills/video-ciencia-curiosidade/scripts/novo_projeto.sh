@@ -5,7 +5,7 @@ set -euo pipefail
 A="$(cd "$(dirname "$0")/../assets" && pwd)"; R="$(cd "$A/../../../.." && pwd)"; P="$R/output/cartoon/$1-$(date +%F)"
 [ -e "$P" ] && { echo "ERRO: $P já existe" >&2; exit 1; }
 mkdir -p "$P"/{src,public,out,voz}
-cp "$A"/{Boneco,Bocas,pecas,base,Raiz,apoio,Filme,Cenas}.tsx "$A"/{poses,motor,mov,index,roteiro}.ts "$P/src/"
+cp "$A"/{Boneco,Bocas,pecas,base,Raiz,apoio,luz,Filme,Cenas}.tsx "$A"/{poses,motor,mov,index,roteiro}.ts "$P/src/"
 cp "$A"/{package.json,tsconfig.json,remotion.config.ts,roteiro.py,trilha.py} "$P/"
 python3 -I - "$A/Sora-ExtraBold.ttf" "$P/src/fontes.ts" <<'PYE'
 import base64,sys

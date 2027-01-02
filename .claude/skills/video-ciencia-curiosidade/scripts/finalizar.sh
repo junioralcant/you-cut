@@ -11,6 +11,6 @@ bash "$S/renderizar.sh" "$P" "$P/out/base-$V.mp4" & R=$!
 wait $R; RR=$?; wait $M; RM=$?; [ $RM -eq 0 ] && grep -E "^(vinheta|pico|SOM)" "$P/out/som-$V.log" || tail -5 "$P/out/som-$V.log"
 [ $RR -eq 0 ] && [ $RM -eq 0 ] || { echo "ERRO: render=$RR som=$RM; apagar out/base-$V.mp4 e out/mix-$V.wav antes de repetir com o mesmo número" >&2; exit 1; }
 G=$(ffmpeg -hide_banner -i "$P/out/mix-$V.wav" -af ebur128=framelog=quiet -f null - 2>&1 | awk '/I:/{print -14-$2}' | tail -1)
-ffmpeg -v error -i "$P/out/base-$V.mp4" -i "$P/out/mix-$V.wav" -map 0:v -map 1:a -c:v copy -af "volume=${G}dB,alimiter=limit=0.82:level=false" -ar 48000 -c:a aac -b:a 256k -movflags +faststart -shortest "$F" || exit 1
+ffmpeg -v error -i "$P/out/base-$V.mp4" -i "$P/out/mix-$V.wav" -map 0:v -map 1:a -c:v copy -af "afade=t=in:d=0.02,volume=${G}dB,alimiter=limit=0.82:level=false" -ar 48000 -c:a aac -b:a 256k -movflags +faststart -shortest "$F" || exit 1
 [ -e "$P/src-$V" ] || cp -R "$P/src" "$P/src-$V"
 echo "ENTREGA $F"; bash "$S/conferir_final.sh" "$P" "$F"

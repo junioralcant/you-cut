@@ -1,14 +1,17 @@
 // Peças de apoio de todo vídeo de ciência: pedreiro ajudante, rosto na janela, fundo, setas, rótulos, gráfico e a vinheta final
 import React from "react";
-import {Boneco} from "./Boneco";
+import {Boneco, type Quem} from "./Boneco";
 import {poseEm, type Chave, type Pose} from "./motor";
 import * as P from "./poses";
 import {Camada, L, T, lim, mix, vai, type Cam} from "./base";
 import {DIA, Grad, Nuvens, Rio, Sol} from "./pecas";
 import {CONFIG} from "./roteiro";
+import {LUZ, Luz, type Clima} from "./luz";
 export type Cena = {t: number; de: Cam; ate: Cam; mundo: (t: number) => React.ReactNode; frente?: (t: number) => React.ReactNode; treme?: (t: number) => number; passa?: "corte" | "agua" | "nuvem"; suave?: boolean};
 export const bate = (t: number, q: number, f = 16) => (t < q ? 0 : f * Math.exp(-(t - q) * 6));
-export const Ajudante = ({t, x, chao, s, ks, fix}: {t: number; x: number; chao: number; s: number; ks: Chave[]; fix?: Partial<Pose>}) => { if (t >= CONFIG.modal) return null; const p = {...poseEm(t, {...P.b0, ...P.em(x, s, chao), ...P.cam, ...P.cintL, ...P.cintR, colher: ""}, ks), ...fix}; return <Boneco q="p" p={p} boca={p.boca} t={t} en={0} />; };
+export const Ajudante = ({t, x, chao, s, ks, fix, luz = LUZ.dia(-1)}: {t: number; x: number; chao: number; s: number; ks: Chave[]; fix?: Partial<Pose>; luz?: Clima}) => { if (t >= CONFIG.modal) return null; const p = {...poseEm(t, {...P.b0, ...P.em(x, s, chao), ...P.cam, ...P.cintL, ...P.cintR, colher: ""}, ks), ...fix}; return <Luz id="luz-p" c={luz} u={p.s}><Boneco q="p" p={p} boca={p.boca} t={t} en={0} /></Luz>; };
+/** outros personagens de corpo inteiro: s engenheiro, m engenheira, o operário, g agente. Um de cada por cena */
+export const Pessoa = ({q, t, x, chao, s, ks, luz = LUZ.dia(-1)}: {q: Exclude<Quem, "p">; t: number; x: number; chao: number; s: number; ks: Chave[]; luz?: Clima}) => { const p = poseEm(t, {...P.b0, ...P.em(x, s, chao), ...P.cam, ...P.cintL, ...P.cintR, colher: ""}, ks); return <Luz id={`luz-${q}`} c={luz} u={p.s}><Boneco q={q} p={p} boca={p.boca} t={t + q.charCodeAt(0)} en={0} /></Luz>; };
 export const Domo = ({x, y, s}: {x: number; y: number; s: number}) => <g transform={`translate(${x} ${y}) scale(${s})`}><circle r={275} fill="#CFF7FF" opacity={0.25} /><circle r={275} fill="none" stroke={T} strokeWidth={34} /><circle r={275} fill="none" stroke="#F7BE2E" strokeWidth={18} /><path d="M-190 -120 Q-150 -200 -60 -226" fill="none" stroke="#fff" strokeWidth={24} strokeLinecap="round" opacity={0.85} /><path d="M-170 226 H170 V290 H-170Z" fill="#F7BE2E" {...L} strokeWidth={11} />{[-110, 0, 110].map((k) => <circle key={k} cx={k} cy={258} r={13} fill={T} />)}</g>;
 export const Rosto = ({t, x, y, s, ks}: {t: number; x: number; y: number; s: number; ks: Chave[]}) => <Ajudante t={t} x={x} chao={y + 1193 * s} s={s} ks={ks} />;
 export const Z = (x = 0, y = 0, s = 1): Cam => ({x, y, s});

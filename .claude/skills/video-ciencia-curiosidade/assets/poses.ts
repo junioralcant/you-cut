@@ -1,6 +1,5 @@
 // Poses, caras e enquadramentos aprovados do pedreiro (e do engenheiro que contracena). Imagem de todas: references/pedreiro-ficha.jpg
 import {SOB, type Pose} from "./motor";
-import type {Quem} from "./Boneco";
 export type Cam = [number, number, number];
 export const E = 0.66, CHAO = 1400;
 export const em = (x: number, s = E, chao = CHAO) => ({x, s, y: chao - 978 * s});
@@ -45,7 +44,7 @@ export const papel: Partial<Pose> = {colher: "l", obj: "papel", l: [-70, 330], m
 export const mostra: Partial<Pose> = {colher: "l", obj: "papel", l: [-230, 110], ml: "punho", al: -8, ...cintR};
 export const semPapel: Partial<Pose> = {colher: "", ...cintL, ...cintR};
 export const b0: Pose = {x: 300, y: 755, s: E, rot: 0, tronco: 0, dir: 0, ox: 0, oy: 0, lid: 0.08, pup: 1, sob: SOB.neutro, l: [-180, 400], r: [180, 400], ml: "punho", mr: "punho", al: 180, ar: 180, boca: "reta", colher: "", obj: "colher", costas: false, pernas: "pe", gloss: 0, dl: 0, low: 0, br: 0, bx: 0, giro: 0, treme: 0, suor: false, lf: true, inc: 0, ruga: 0, boch: 0, nariz: 0, hum: 0, inf: 0, cap: 9999};
-export const base: Record<Quem, Pose> = {p: {...b0, ...dir, colher: "r"}, s: {...b0, x: 830, ...esq, ...papel}};
+export const base: Record<"p" | "s", Pose> = {p: {...b0, ...dir, colher: "r"}, s: {...b0, x: 830, ...esq, ...papel}};
 export const perto = (x: number, z = 2.3): {cam: Cam; ate: Cam} => ({cam: [x + 20, 725, z + 1], ate: [x + 14, 708, z + 1.6]});
 export const medio = (x = 550, z = 1.45): {cam: Cam; ate: Cam} => ({cam: [x, 850, z], ate: [x, 840, z + 0.14]});
 export const largo: {cam: Cam; ate: Cam} = {cam: [540, 820, 0.86], ate: [540, 815, 0.92]};
